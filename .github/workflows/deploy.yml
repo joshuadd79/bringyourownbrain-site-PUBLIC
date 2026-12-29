@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read               # to read who approved this deploy
 
 concurrency:
   group: production
@@ -28,6 +29,11 @@ jobs:
 
       - name: Check the PHP for syntax errors
         run: find site -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
+      - name: Fill in the date and the approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./deploy/stamp.sh
 
       - name: Upload the site
         env:
