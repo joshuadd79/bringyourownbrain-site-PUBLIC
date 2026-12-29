@@ -1,0 +1,223 @@
+# bringYourOwnBrain (BYOB) Web SDK v3.5: rules for AI coding assistants
+
+> Rules and complete API for building an app or game that uses private, on-device AI through bringYourOwnBrain (BYOB).
+> A person may simply say: "Build me a bringyourownbrain.org app that ...". Read this file first, then the developer guide.
+
+- [Developer guide](https://bringyourownbrain.org/documentation.html): the source of truth. It has the Starter Block to copy, full examples and tips T1-T10. This file is its condensed form.
+- [Known issues](https://bringyourownbrain.org/known-issues.html): what does not work yet
+- [Native Companion guide](https://bringyourownbrain.org/native-setup.html): optional, for larger models and images
+
+If a method, option, role or RESULT FIELD is not documented here or in the guide, do not use it. Do not infer it from OpenAI, WebLLM, Transformers.js or Ollama.
+Everything beyond chat() is optional. Roles and result shapes come from the player's extension; without it the website hub answers chat() only.
+Status: open alpha. SDK 3.5.0, extension 0.3.5.
+
+## Hard rules
+1. Use ONLY the API below. Never invent methods/options (no stream(), complete(), isReady(), on(), off(), disconnect(), abort(), stop(), setModel(), listModels(),
+   generateImage(), tts(), speak(), transcribe(), getRoles(), options.stream/stop/signal/system, image parts in chat() messages).
+   chat() resolves to a STRING, not an object. Read run() results ONLY through the documented fields (table below).
+2. Load the SDK with these TWO plain classic scripts, in this order (the extension's copy first, so the app also works offline):
+   <script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js"></script>
+   <script src="https://bringyourownbrain.org/byob-web-sdk-v3.5.js"></script>
+   Without the extension the first line fails harmlessly (one console error is expected); the second is skipped when the first loaded.
+   No async/defer/type=module. Never copy, bundle, inline, proxy, patch or re-host it.
+3. Copy the Starter Block from the guide verbatim. Do not modify it when asked to change anything else.
+4. mount() is ASYNC. Call it once. Await it before connect()/open() or reading brain.iframe/brain.mode (a second mount creates a second iframe).
+5. The SDK EMPTIES the container. Use a dedicated empty <div>. Never clear, restyle, re-parent, cover, or wrap the iframe/container in
+   transform/filter/contain/will-change/low-z-index ancestors. Never set iframe.src. No loaders, pollers or retry-injectors.
+6. Never claim the AI path works unless it was run against a real connected brain. Say what you verified.
+7. Fallback first: the game never waits for the AI. Every AI line has a scripted fallback.
+8. Routing options (role, minContext, model), getModelInfo(), run() and countTokens() are OPTIONAL and extension-only. declareNeeds() and getCapabilities()
+   are safe on the website hub: they answer supported:false / text-generation only. A call without routing options uses the model the player chose. Image generation also needs
+   the player's optional Native Companion.
+   Never make the game depend on a specific model, backend (browser/native) or provider. Never mention API keys: none exist.
+9. Tool calling exists ONLY in patchFetch with tools:'emulate' (and on the local API server). chat() has no tools option. It is best effort:
+   small models often answer in plain text, so every tool path needs a fallback. Pages can name a role, never a model download.
+10. Follow the TIPS section below (T1-T10). Where these docs do not settle a choice, do not invent: use the documented fallback, list the choice in an
+   ASSUMPTIONS comment at the top of the file, and tell the user (ask first if it changes what the app does).
+
+## API (complete)
+new BringYourOwnBrainWeb({ container, width, height, onState(state,msg), onChunk(text), hubUrl, useExtension, extensionId,
+                           requires, prefers, onModelMismatch(status), bannerWidth, bannerHeight })
+  state: 'idle' | 'ready' | 'error' | 'denied'
+  requires:{ task, chat, inputs:[..], minContext }   prefers:{ repos:['owner/model'] } (a suggestion the player must accept themselves)
+  bannerWidth/bannerHeight: size of the compact box while it shows the "no model for this" banner (defaults 320px x 150px)
+await brain.mount()   brain.open()   brain.connect()->Promise   brain.destroy()
+brain.state  brain.mode('web'|'extension')  brain.viaExtension  brain.version  brain.iframe  brain.onChunk  brain.onState
+brain.lastUsage  brain.lastResolution  brain.modelStatus     (read-only results; null until first set)
+  (constructor also takes onDone(meta): shared fallback for end-of-request metadata)
+brain.chat(messages|string, { priority:'high'|'normal'|'low', max_tokens, temperature, onChunk(text), onDone(meta),
+                              role, minContext, model, strictModel, inputs, overflow:'trim' }) -> Promise<string> (+ .id, .cancel())
+  aliases: ask, generate, prompt
+  rejects immediately unless state === 'ready'
+  cancellation: err.cancelled === true, err.reason 'cancelled'|'preempted'|'dropped', err.partial (text so far)
+  other failures: ordinary Error; may carry err.code, e.g. 'no_model_for_role', 'context_exceeded' (err.promptTokens, err.contextWindow), 'model_mismatch'
+  'no_model_for_role' with err.installing === true (+ err.autoInstall): the player allowed automatic installs and a download just started. Use the scripted line now, retry later.
+  chunks are DELTAS (append). Per-request onChunk beats brain.onChunk. Functions other than onChunk/onDone cannot be sent in options.
+brain.run(input, { role, model, minContext, priority, onChunk, onDone, ...model options }) -> Promise (+ .id, .cancel(); cancel rejects with err.cancelled)
+                               call a model's own pipeline. Typed arrays/ArrayBuffers/Blobs allowed in and out. Extension only. Results by role:
+  tts               input string                                       -> { audio: Float32Array, sampling_rate }   (default voice if none sent)
+  stt               input Float32Array, mono, 16 kHz                   -> { text }
+  embeddings        input string | string[]  (browser: pooling:'mean', normalize:true)
+                                                                       -> browser model: tensor { dims, type, data }; native model: { object:'list', data:[{ embedding:[..] }] }. Handle both.
+  image-generation  input 'prompt' | { prompt, negative_prompt, width, height, size:'768x432', n, seed, steps, cfg_scale, image (img2img), strength }
+                    width/height 64..2048, multiples of 8 (default 512x512). SD-Turbo: steps:4, cfg_scale:1. First call also loads the model: allow ~120 s.
+                                                                       -> { object:'list', created, model, data:[{ bytes: Uint8Array, mime:'image/png', size, seed? }] }
+                                                                          data is a LIST (one per image). Draw: createImageBitmap(new Blob([d.bytes], { type: d.mime }))
+  music             input text; options seconds (or max_new_tokens, 50/s; default ~5 s; the player's limit, 300 s by default; MusicGen was trained on 30 s clips)
+                                                                       -> { audio: Float32Array, sampling_rate }  (32 kHz). MusicGen weights are CC-BY-NC (non-commercial).
+  vision            model-specific input (spread:true = pipeline(...input, options)); NOT verified end to end. Optional, always with a fallback.
+brain.countTokens(input)       -> { tokens, exact, contextWindow }  (exact:false = estimate). Has .cancel(). Extension only.
+brain.getModelInfo(query?)     -> info object or null; query { role, minContext, model } = which model WOULD serve that call (sets brain.lastResolution).
+                               Extension only; rejects with the web hub and after 8 s without an answer.
+brain.declareNeeds([{ role, minContext, inputs }]) -> Promise<{ ok, supported, needs:[..] }>  NEVER rejects (10 s without an answer: timedOut:true, needs:[]).
+                               Unmet need: the player sees a non-blocking banner and the app keeps running. supported:false = no extension (each need ok:null).
+                               needs[i] served:     { role, minContext?, ok:true,  model:{ id, name, backend }, reason, note }     <- model is an OBJECT
+                               needs[i] not served: { role, minContext?, ok:false, code, message, recommended:[{ preset, name, ... }], installing?, banner }  <- a LIST
+brain.getCapabilities() -> Promise, NEVER rejects, never opens the connect box, ONE round trip:
+                               { sdkVersion, mode, viaExtension, connected, webgpu, nativeConnected, deviceMemoryGB, sdServer?, extensionVersion?,
+                                 roles:{ <role>: { ready, installed, model?, name?, backend?, maxContext?, models?, recommended? } }, legacy?, error? }
+                               not connected: connected:false at once. Web hub: roles has 'text-generation' only. No answer from the extension in time: legacy:true (text only).
+ROLES (aliases accepted):     'text-generation' (text, chat) | 'vision' (image-text-to-text) | 'embeddings' (feature-extraction) | 'stt' (automatic-speech-recognition)
+                               | 'tts' (text-to-speech, speech) | 'image-generation' (image, text-to-image; Native Companion + sd-server)
+                               | 'music' (text-to-audio, text-to-music). 'text-to-audio' means MUSIC, not speech: say 'tts' for a voice.
+Which to use: declareNeeds tells the PLAYER what you want (may show a banner); getCapabilities tells YOU what is there (silent); getModelInfo = one role in detail.
+BringYourOwnBrainWeb.patchFetch({ brain, ...options })        one line: existing OpenAI / Anthropic / Gemini fetch code runs on the local model
+BringYourOwnBrainWeb.createFetch({ brain, ...options })       same, returns a fetch function WITHOUT touching window.fetch (pass it to an SDK's `fetch` option)
+BringYourOwnBrainWeb.detectProvider({ url, method, body })    diagnostics: which provider/endpoint is this request?
+BringYourOwnBrainWeb.detectPatchFetch                         alias of patchFetch (detection is built in: providers:'auto')
+BringYourOwnBrainWeb.sdkVersion                               '3.5.0'
+
+## patchFetch in short (part of the SDK file)
+Supported: OpenAI-compatible (OpenAI, Grok/xAI, Groq, Mistral, DeepSeek, Together, OpenRouter, Azure OpenAI, Gemini's OpenAI layer, ...), Anthropic Messages, Gemini/Vertex,
+  OpenAI Responses (/responses, previous_response_id from an in-memory store), Ollama native (/api/chat, /api/generate, /api/embed, /api/tags, ...; needs ollama:true for localhost:11434).
+Handles chat, streaming, system prompts, stop sequences, embeddings, vision input, token counting, JSON mode (prompted, best effort).
+Model listings (GET .../models, /api/tags) answered locally (models:'passthrough' = send them to the network).
+tools:'emulate' = tool/function calling on the local model, best effort, in every provider's own format. Without it: clean HTTP 400.
+       Hosted tools (web_search, server tools, googleSearch) never run locally. Unparseable calls come back as plain text; nothing is invented.
+reasoning:'separate' (default) keeps <think> text out of the answer (reasoning_content / thinking / thought / reasoning items); 'strip' | 'inline'.
+A call that started an automatic install gets HTTP 503 + Retry-After: 30 (Anthropic 529), code 'model_installing'; cloud SDKs retry on their own.
+POST .../images/generations (OpenAI images) -> the local image-generation role: size 'WxH' (64..2048) or 'auto', n 1..4, extras seed/steps/negative_prompt/cfg_scale;
+       quality/style ignored. response_format 'b64_json' -> data[i].b64_json; 'url' -> a data: URL (nothing hosted or written). Default follows OpenAI
+       (b64_json for gpt-image-*, url otherwise). A malformed image call gets a local 400, never a send to the cloud. /images/edits is not taken.
+No API key is ever read, forwarded or logged; dummy keys are fine. Unknown hosts are NOT touched unless interceptUnknown:true (+ includeLocal:true for localhost).
+Audio/video/PDF input: clean HTTP 400 by default; onUnsupported:'ignore' drops unsupported parts and answers in plain text.
+If a taken call hits an internal error the app gets an error response, never a silent send to the cloud, unless fallbackToNetwork:true.
+Call patchFetch BEFORE creating an SDK that keeps its own reference to fetch, or use createFetch.
+Not built: grammar-constrained tool calls, audio/video/files endpoints, /images/edits and /variations, GET /responses/{id}, Anthropic batches/files. Do not use or claim them.
+
+## Local API server (programs that are not web pages: Node, Python, CLI, agents such as OpenClaw)
+Part of the optional Native Companion: `byob-native serve --model <id>` on http://127.0.0.1:11435. Serves native GGUF models through llama.cpp's llama-server
+(not the browser engine's models). The player can start/stop it from the extension (Models & Storage -> Local API server); it keeps running after the browser closes.
+One port, every format: /v1/chat/completions, /v1/completions, /v1/embeddings, /v1/models (OpenAI), /v1/messages (+count_tokens) (Anthropic),
+/v1/responses (OpenAI Responses), /api/chat /api/generate /api/embed /api/tags ... (Ollama). Prompt cache on.
+`--image-model <id>` adds POST /v1/images/generations (a private sd-server on 127.0.0.1; b64_json or data: URL; 503 image_model_not_loaded without it).
+Security: 127.0.0.1 only; token required (Bearer or x-api-key; `byob-native token`); Host checked; requests with an Origin refused unless approved (--allow-origin, exact CORS, never *).
+Helpers: `byob-native openclaw-config` (OpenClaw provider block), `byob-native env` (OPENAI_BASE_URL / ANTHROPIC_BASE_URL / OLLAMA_HOST). Web pages use the SDK, not this server.
+
+## Protocol (postMessage, both hubs identical)
+parent->hub: BYOB_HELLO (every 100ms until answered, ~15s) | BYOB_OPEN | BYOB_CHAT {id, payload:{messages,...options}} | BYOB_CANCEL {id}
+hub->parent: BYOB_STATE {state,message} | BYOB_UI {action:'expand'|'collapse'|'banner'} | BYOB_STREAM_EVENT {streamId, eventType:'CHUNK'|'DONE'|'ERROR'|'CANCELLED', text}
+Every request ends with exactly one terminal event. Check event.source AND event.origin on every message.
+The seven messages above are the whole core protocol. (There are also optional extension-only helper messages used by run, countTokens,
+getModelInfo, declareNeeds and getCapabilities; the SDK handles them, a hand-written client does not need them. 'banner' is a layout hint a hand-written client may treat like 'collapse'.)
+
+## Engine facts
+One generation at a time. Priority low=1 normal=2(default) high=3; higher preempts running lower ('preempted').
+Queue caps low 2 / normal 4 / high 12 by default (the player can change them); oldest waiting request dropped ('dropped'). 
+max_tokens default 120. Website hub: max 1024. Extension: no fixed cap, the model's context window and the player's settings are the limit (too long -> err.code 'context_exceeded').
+temperature default 0.7. Messages are not cut for you. Extension: engine not accepting within 8s -> ERROR. Closing the tab cancels.
+With the browser extension, a router sits in front of two engines: the Browser engine (WebGPU/ONNX/WASM, the default and the fallback) and an optional
+Native Companion (GGUF models through llama.cpp's llama-server, with prompt cache) the player may install (open alpha; most players won't have it; player guide: https://bringyourownbrain.org/native-setup.html). Known issues during the alpha: https://bringyourownbrain.org/known-issues.html. If the companion is absent the browser engine serves the call silently.
+Automatic installs are a PLAYER setting, off by default: an approved site missing a role gets a curated default (silent up to the player's size limit, no practical limit by default; set lower or 0 = always ask). The triggering call still fails fast.
+Restricted-licence models (SD-Turbo: Stability AI Community Licence; MusicGen: CC-BY-NC) are never installed silently: the player accepts the licence first.
+Calls with no routing options use the model the player chose. Role/model calls are routed across both catalogs.
+The player's own limits (context window, reply ceiling, overflow policy) always apply; an app can only ask for less.
+Reasoning models (Qwen3 and similar): both hubs hide <think>...</think> blocks and switch thinking off where the model allows; in the extension the player can turn on "Show model thinking". Do not rely on seeing them.
+Default text model in the EXTENSION: Qwen3 1.7B on computers with WebGPU (Qwen2.5 0.5B without WebGPU).
+WEBSITE HUB: the visitor picks one of three: Qwen2.5 0.5B (preselected), Qwen2.5 1.5B, Qwen3 1.7B. The page cannot choose or read which. Plan prompts for the 0.5B: short, explicit, with a scripted fallback.
+Website hub models are saved in one shared storage area on the device (Storage Access API, with the visitor's permission), so many sites reuse one download.
+Chrome Web Store version: GPU (WebLLM/MLC) models are the bundled built-ins; any ONNX model (GPU or CPU) and any GGUF model (Native Companion, up to large models) can be added. Every build loads WebLLM models only with their engine library bundled; otherwise use the ONNX or GGUF version.
+First run: players need no Models tab. "Allow" in the connect box (or the first message in the extension's chat) downloads the model that fits the device, then answers.
+Native (GGUF) models load with a 32k context by default (the player's setting; never above the model's maximum; stepped down to fit the player's memory allotment). Ask for more with minContext.
+
+## Healthy handling
+One request per speaker + gap (>=3s). Cancel when the CONTEXT ends (combat over, NPC leaves), not on every player action.
+Priorities: see T2 (high = the reply the player waits for, one at a time; normal = app-shown text; low = all background work). Start requests with setTimeout(fn,1) after rendering.
+Stream through a queue drained by a 20ms timer (typewriter); show '...' until the first token. Validate/clean all text; use textContent, never innerHTML.
+Tiny prompts for small models (about 100 tokens): plain-language roleplay, "You are not an assistant. Never greet or offer help."
+Do not ask a model for gibberish; generate it locally.
+Treat everything beyond chat() as an enhancement: if getModelInfo/declareNeeds/run rejects, reports a missing role, or a model is installing, use the scripted path.
+Wrap every chat()/run() in a timeout that calls job.cancel() (both return a Promise with .cancel()); for chat() prefer the T5 watchdog. Run one stage at a time.
+Model-written text (captions, names, transcripts) is validated and shown with textContent. Image/audio bytes are data, never code.
+
+## TIPS for AI-built apps (T1-T10; living section, full code in the guide's section 23 "Patterns & Tips")
+People may simply say: "Build me a BYOB app (https://bringyourownbrain.org/documentation.html) that <does X> and uses the AI for <Y>." Read this file first, then the guide.
+T1  No silent gap-bridging: undocumented need -> documented fallback + ASSUMPTIONS comment at the top of the file + say it (ask first if it changes behaviour).
+T2  Priorities. One generation at a time. HIGHER priority interrupts a running lower one (err.reason 'preempted'); the SAME priority never interrupts
+    (a 2nd 'high' WAITS for the 1st: the "frozen chat" feeling). So:
+      'high'   = only the reply the player is waiting for now. Keep ONE: cancel() your own previous high job before sending the next.
+      'normal' = text the app shows on its own (NPC line, hint, on-screen summary).
+      'low'    = all background work (classify, tag, extract, pre-cook). Can be 'preempted', or 'dropped' while waiting (max 2 low waiting; oldest goes):
+                 keep the local result, retry later if needed. Never use 'high' for background work. Never disable the input; offer Stop -> job.cancel().
+      var userJob = null;
+      function askAI(msgs, opts) { if (userJob) { try { userJob.cancel(); } catch (e) {} }
+        var job = brain.chat(msgs, Object.assign({}, opts, { priority: 'high' })); userJob = job;
+        job.then(function () {}, function () {}).then(function () { if (userJob === job) userJob = null; }); return job; }
+      function backgroundAI(msgs, opts) { return brain.chat(msgs, Object.assign({}, opts, { priority: 'low' })); }
+T3  React to brain state WITHOUT editing the Starter Block: after the block
+      if (brain) { var starterOnState = brain.onState; brain.onState = function (s, m) { starterOnState(s, m); onBrainChange(); }; }
+      onBrainChange(); setTimeout(onBrainChange, 16100);     // boot + after the block's 16 s "never answered" check. No MutationObserver on #ai-status.
+T4  JSON from chat() (no JSON mode for chat): ask for ONE small object with exact keys + allowed values, temperature ~0.2; then
+      function parseModelJson(raw) { var s = String(raw || ''); var f = /```(?:json)?\s*([\s\S]*?)```/i.exec(s); if (f) s = f[1];
+        var a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b <= a) return null;
+        try { var o = JSON.parse(s.slice(a, b + 1)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } }
+      function pick(v, allowed, fallback) { return allowed.indexOf(v) >= 0 ? v : fallback; }      // check EVERY field; fall back field by field
+T5  Watchdog instead of one fixed timeout: limit the wait for the FIRST token, then the gap BETWEEN tokens (resets on every chunk).
+      function chatWithWatchdog(msgs, opts, firstTokenMs, idleMs) { var timer = null, timedOut = false, theirs = opts && opts.onChunk, job;
+        function arm(ms) { clearTimeout(timer); timer = setTimeout(function () { timedOut = true; try { job.cancel(); } catch (e) {} }, ms); }
+        job = brain.chat(msgs, Object.assign({}, opts, { onChunk: function (t) { arm(idleMs); if (theirs) theirs(t); } })); arm(firstTokenMs);
+        var p = job.then(function (t) { clearTimeout(timer); return t; }, function (e) { clearTimeout(timer); if (timedOut && e) e.timedOut = true; throw e; });
+        p.cancel = function () { try { job.cancel(); } catch (e) {} }; return p; }
+    Starting points (tune on a CPU-only machine): player-waiting 45000/15000 ms; background 120000/20000 ms (its first-token wait includes queue time).
+    On timeout: err.timedOut === true, err.partial = text so far.
+T6  Context budget: on the web hub the model size is unknown (countTokens/getModelInfo are extension-only; getCapabilities maxContext is null).
+    Start with ~4,000 characters of context in total (~1,000 tokens) + max_tokens. Send the few most relevant records, newest first, capped per group,
+    as plain-text lines (no JSON dumps). With the extension, roles['text-generation'].maxContext or countTokens() allows more; overflow:'trim' is a safety net.
+T7  getCapabilities() on the web hub: roles = { 'text-generation': { ready:true, installed:null, model:null, maxContext:null } }. Label by brain.mode.
+T8  NO CSS on #ai-connector (the SDK sizes and grows it). Spacing goes on a plain wrapper/sibling (no transform/filter/contain/will-change/z-index).
+T9  Ship ONE self-contained .html (no build, no framework). Remove template leftovers (package.json, metadata.json, empty App.tsx: they may describe another
+    app or ask for permissions). Prefer system fonts (offline). Label inputs; keyboard usable.
+T10 Self-check before delivering: Starter Block verbatim + both SDK tags (extension copy, then official URL) | works fully with no brain | T2 priorities, input never locks, Stop cancels |
+    every chat()/run() has a watchdog/timeout calling .cancel() | JSON checked per field, textContent only | context within budget, extension-only options
+    only when brain.mode === 'extension' | bare #ai-connector | one file | ASSUMPTIONS comment | reply says what was verified (no real brain was run).
+
+## Pattern: a multi-model app (text -> image -> voice -> short clip; see guide section 21)
+function withTimeout(job, ms) { var t; var to = new Promise(function (_, rej) { t = setTimeout(function () { try { job.cancel(); } catch (e) {} rej(new Error('timeout')); }, ms); });
+                                return Promise.race([job, to]).finally(function () { clearTimeout(t); }); }
+canUseRoles = aiReady() && brain.mode === 'extension'
+A. declareNeeds([{ role:'text-generation', minContext:2048 }, { role:'image-generation' }, { role:'tts' }]); then getCapabilities() if it exists
+B. brief:  withTimeout(brain.chat(templateMsgs, { role:'text-generation', max_tokens:130, priority:'high' }), 30000); parse each field; replace bad fields with scripted ones
+C. frame:  r = withTimeout(brain.run({ prompt, width:768, height:432, steps:4, cfg_scale:1 }, { role:'image-generation' }), 120000);
+           d = r.data[0]; bitmap = await createImageBitmap(new Blob([d.bytes], { type: d.mime }));     fallback: paint on a canvas
+D. voice:  v = withTimeout(brain.run(line, { role:'tts' }), 45000); AudioBuffer from v.audio / v.sampling_rate   fallback: speechSynthesis or silent
+E. music:  WebAudio oscillators (no model, no licence)        F. canvas.captureStream + MediaRecorder -> .webm
+G. validate the build against the brief; show which stages a model served and which a fallback served.
+Every stage works without a brain. Use colour WORDS in image prompts (models do not understand #hex).
+
+## Getting listed (marketplace)
+Public GitHub repo + open licence + topic byob-app | byob-game | byob-ai. The scanner lists it; nobody approves by hand. Opt out: topic no-byob or a .byobignore file.
+Forks are listed (Dec 17): fork a bring-your-own-key app, keep its LICENSE/NOTICE/credit, add the two-line loader + patchFetch, add the byob-ai topic to the fork.
+It is shown under the original app ("App Title (N)") with credit to both. Source-only apps (React/Vite/AI Studio) need a build first (npm run build).
+Players' browsers load the app from its GitHub Pages site or jsDelivr (pinned commit); the marketplace stores metadata only. So: index.html at the repo root
+(or a Pages site for built apps), relative paths, no Web Workers from your own files. A single self-contained .html (T9) always loads.
+Every app starts Untested; 10 ratings (whatever they say) move it to the main lists; more than 100 ratings with 34%+ "spam" hide it. Never claim an app "works" for every setup.
+
+## Tell people when the app needs the extension
+The SDK tells your app, not the user: const n = await brain.declareNeeds([{ role:'tts' }]); if (!n.supported) show your own message that voices need the Free Artificial Intelligence extension.
+Known problem: on Android, a page opened from the Files app (content://) cannot connect yet. Test on a phone from a website.
+
+## Verification honesty
+Say plainly what you did and did not run. Unit tests, a mock hub or a stubbed extension do not prove the AI path; only a real connected brain does.
+Project status: automated tests plus headless-Chrome UI tests pass, including image generation end to end against a fake sd-server that returns real PNGs.
+Run on real hardware (Dec 9, the author's laptop and phone): chat on CPU and GPU, the website hub on a phone, a game connected to local AI.
+Not run by the project's tests: real WebGPU inference, a real llama-server / sd-server / GPU, real SD or MusicGen weights, vision through run(), OpenClaw and the official cloud SDKs.
