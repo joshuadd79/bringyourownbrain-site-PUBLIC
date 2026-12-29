@@ -1,0 +1,37 @@
+# Puts site/ on bringyourownbrain.org.
+# Runs only after a pull request is merged into main, then WAITS for Joshua to approve it.
+name: Deploy bringyourownbrain.org
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production          # needs Joshua's approval, and holds the FTP secrets
+      url: https://bringyourownbrain.org
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check the PHP for syntax errors
+        run: find site -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
+      - name: Upload the site
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: ./deploy/upload.sh
