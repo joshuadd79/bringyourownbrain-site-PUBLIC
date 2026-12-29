@@ -95,6 +95,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
 .note{color:var(--muted);margin-top:1rem;max-width:44rem}
 .note strong,.sub strong,.card strong{color:var(--text)}
 .rows td:first-child{color:#fff;font-weight:600}
+@media(min-width:641px){#why .rows td:first-child{width:17%}#why .rows td:nth-child(2){width:35%}}
 .two>*,.grid>*{min-width:0}
 @media(max-width:640px){
   .rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -117,6 +118,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
     <a class="btn" href="documentation.html">Read the documentation</a>
     <a class="btn" href="https://freeartificialintelligence.org/marketplace">Browse apps</a>
   </div>
+  <p class="note" style="margin:1.2rem auto 0">This page is for developers. Just want to use it? Start at <a href="https://freeartificialintelligence.org/">freeartificialintelligence.org</a>.</p>
   <nav class="jump" aria-label="On this page">
     <a href="#why">Why</a><a href="#data-centers">Data centers</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#protocol">Protocol</a><a href="#apps">Apps</a><a href="#anti-patterns">Anti-patterns</a><a href="#status">What&rsquo;s tested</a>
   </nav>
@@ -132,8 +134,8 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
       <tr role="row"><td role="cell">Even small requests go to a data center</td><td role="cell" data-l="The problem">A one-line request uses a distant server, and the power and cooling behind it</td><td role="cell" data-l="Our solution">The model runs on the visitor&rsquo;s own device, so the request never needs a data center</td></tr>
       <tr role="row"><td role="cell">Somebody gets the bill</td><td role="cell" data-l="The problem">Cloud AI is usually charged by use. A free app that becomes popular can leave its developer with a bill they never planned for</td><td role="cell" data-l="Our solution">No per-token bills for anyone. More users don&rsquo;t mean higher AI costs for the developer</td></tr>
       <tr role="row"><td role="cell">Keys leak and words travel</td><td role="cell" data-l="The problem">Anyone who opens a web page can copy an API key inside it, and what people type goes to another company</td><td role="cell" data-l="Our solution">There is no key to steal. Prompts go to the model on the device, and the user decides which sites may connect</td></tr>
-      <tr role="row"><td role="cell">Every device is different</td><td role="cell" data-l="The problem">A phone and a gaming PC run the same model at very different speeds. An app that waits for its AI freezes on the slow one</td><td role="cell" data-l="Our solution">Replies stream in and can be cancelled at any time, and the documentation shows how to keep an app usable meanwhile</td></tr>
-      <tr role="row"><td role="cell">Everyone rebuilds the same plumbing</td><td role="cell" data-l="The problem">Each app downloads its own model and invents its own way to talk to it</td><td role="cell" data-l="Our solution">One protocol for every app. With the extension, they all share one model download</td></tr>
+      <tr role="row"><td role="cell">Every device is different</td><td role="cell" data-l="The problem">A phone and a gaming PC can&rsquo;t run the same model equally well. Picking one that fits takes knowledge most people don&rsquo;t have, and a complex app may need several</td><td role="cell" data-l="Our solution">The website hub offers three ready-picked models, from small and quick to larger. The extension can choose one that fits the device in one tap. Turn on automatic model management and it also installs what an approved app needs, such as speech or vision, with no technical skill required. Replies stream in and can be cancelled, so slower devices stay usable too</td></tr>
+      <tr role="row"><td role="cell">Everyone rebuilds the same plumbing</td><td role="cell" data-l="The problem">Browsers keep each site&rsquo;s storage separate. Ten sites with local AI can mean ten downloads of the same model, and ten different ways to talk to it</td><td role="cell" data-l="Our solution">We didn&rsquo;t invent new plumbing. We joined up open web standards that browsers already have, behind one protocol. With the user&rsquo;s permission, the website hub uses the Storage Access API (<code>sharedHandle</code> in our code) to reach one shared storage area, so many sites can use one download. This works in browsers that support it, such as Chrome and Edge. The extension uses the <code>unlimitedStorage</code> permission to hold more and larger models, and the Native Companion runs the largest ones. The model files are stored on the user&rsquo;s device</td></tr>
     </tbody>
   </table>
 </section>
@@ -151,8 +153,16 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
     <div class="card"><h3>Openness</h3><p>Residents don&rsquo;t always hear about a project early. Another local example, from February 2026: four west Michigan communities, Lowell Township among them, <a href="https://www.michigannewssource.com/?p=71694">confirmed signing nondisclosure agreements</a> tied to data center proposals. Microsoft, connected to several of them, says confidentiality can help in early talks.</p></div>
   </div>
 
+  <h3 class="mid">Who is using it, and for what?</h3>
+  <p class="sub">Microsoft is a well-known American company, and its rules ban harmful uses of its AI. But cloud computing is rented. The company that runs a data center has customers, and those customers can have customers of their own, anywhere in the world. The people living next to it have no easy way to see who is using it, or for what.</p>
+  <p class="sub">Rules don&rsquo;t catch everything, either. In a lawsuit filed in December 2024, <a href="https://blogs.microsoft.com/on-the-issues/2025/02/27/disrupting-cybercrime-abusing-gen-ai/">Microsoft said</a> a group had used exposed customer logins to get into AI services, including its own, get around their safety limits, and make harmful images. Microsoft found it and took them to court, to its credit. That case isn&rsquo;t about Lowell Township, where the data center is still only a proposal. It shows how far the use of a data center can be from the people who live beside one.</p>
+  <p class="sub">Lowell is like many communities: a mix of faiths, values and ideas about right and wrong. We think many people, in many places, care more about morality than money, about preservation than profit, and about the future than futurism. When the costs of a data center are shared, someone could end up helping to pay for uses they would never choose to support, and never know it. That is why openness matters at every step: who builds it, who rents it, what it is used for, and who pays.</p>
+  <p class="sub"><strong>Local AI keeps the choice and the cost with the same person.</strong> Whoever decides how to use it also supplies the device and pays for the electricity. We don&rsquo;t monitor conversations, and nobody&rsquo;s neighbors are asked to carry the cost. What adults build on their own hardware is their choice, and their responsibility.</p>
+
   <h3 class="mid">Where local AI helps</h3>
-  <p class="sub">A lot of what people ask of AI is small: a title, a summary, a line of game dialogue. Plenty of features in finished products are small too. When someone&rsquo;s own device can do the job, a data center doesn&rsquo;t have to. One request saves very little. Across many apps and many people, it is demand that no town has to host.</p>
+  <p class="sub"><strong>Small tasks.</strong> A lot of what people ask of AI is small: a title, a summary, a line of game dialogue. Plenty of features in finished products are small too. When someone&rsquo;s own device can do the job, a data center doesn&rsquo;t have to. One request saves very little. Across many apps and many people, it is demand that no town has to host.</p>
+  <p class="sub"><strong>Complex work.</strong> Local AI isn&rsquo;t only for small things. On a capable computer, the Native Companion is built to run much larger models, and a long job doesn&rsquo;t run up a bill for every word. That matters most to people without a big budget. PathMap, another project by this project&rsquo;s author, looks for connections across published research. Work like that takes a lot of computing, and renting it can cost more than an independent project can afford.</p>
+  <p class="sub">Good intentions don&rsquo;t settle the question of place, either. If the rented data center were in a small town on the other side of the world, the people there could fairly ask why they should live with the noise and the load of someone else&rsquo;s experiment. Running it at home means the person doing the work carries its cost.</p>
   <p class="sub">The device still uses electricity, so what we claim is fewer data center requests, not less energy overall.</p>
 
   <h3 class="mid">The everyday difference</h3>
