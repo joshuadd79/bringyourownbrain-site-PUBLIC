@@ -92,6 +92,8 @@ footer a{margin:0 .6rem}
 h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
 .share{text-align:center;padding-top:1rem}
 .share p{color:var(--muted);margin-bottom:.8rem}
+.big{font-size:1.25rem;line-height:1.5;color:var(--text);max-width:44rem;margin:.3rem 0 .9rem}
+.big strong{color:var(--primary)}
 .note{color:var(--muted);margin-top:1rem;max-width:44rem}
 .note strong,.sub strong,.card strong{color:var(--text)}
 .rows td:first-child{color:#fff;font-weight:600}
@@ -181,7 +183,8 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
 
 <section id="how">
   <h2>How it works</h2>
-  <p class="sub">Your page doesn&rsquo;t run the model itself. The SDK adds a small frame called the <strong>hub</strong>, which passes messages between your page and the model. The user decides whether your site may connect.</p>
+  <p class="big">Your page doesn&rsquo;t run the model itself. The SDK adds a small frame called the <strong>hub</strong>.</p>
+  <p class="sub">The hub passes messages between your page and the model. The user decides whether your site may connect.</p>
   <div class="flow" role="img" aria-label="Your page talks to the SDK, the SDK talks to the hub, and the hub talks to the model on the user's device">
     <div class="node"><b>Your page</b><small>any website or app</small></div><div class="arrow">&rarr;</div>
     <div class="node"><b>SDK</b><small>two script tags</small></div><div class="arrow">&rarr;</div>
