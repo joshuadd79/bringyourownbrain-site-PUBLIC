@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Native Companion guide: set up, configure and use (alpha) · bringYourOwnBrain</title>
+<meta name="description" content="How to install, configure and use the optional Native Companion for the Free Artificial Intelligence™ extension: bigger GGUF models, image generation and a local API server through llama.cpp. Step by step for Windows, macOS and Linux.">
+<style>
+:root{--bg:#0f1115;--surface:#1a1d24;--text:#e2e8f0;--muted:#94a3b8;--primary:#00ffcc;--accent:#ff00aa;--warn:#fbbf24;--border:#334155;--code:#0b0c10;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--primary)}
+.wrap{max-width:860px;margin:0 auto;padding:0 1.25rem}
+header{padding:3rem 0 1.5rem}
+.brand{font-weight:800;letter-spacing:-.5px;font-size:1.05rem;margin-bottom:1.5rem}.brand span{color:var(--primary)}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;color:#fff;margin-bottom:.75rem}
+.lead{font-size:1.1rem;color:var(--muted);max-width:44rem}
+section{padding:1.6rem 0;border-top:1px solid var(--border)}
+h2{font-size:1.35rem;color:#fff;margin-bottom:.6rem}
+h3{font-size:1.05rem;color:#fff;margin:1rem 0 .35rem}
+p,li{color:var(--muted)}p+p{margin-top:.6rem}
+ol,ul{padding-left:1.4rem}li{margin:.3rem 0}
+strong{color:var(--text)}
+code{font-family:var(--mono);font-size:.88em;color:#6ee7b7}
+pre{background:var(--code);border:1px solid var(--border);border-radius:12px;padding:1rem;overflow-x:auto;font:.85rem/1.55 var(--mono);color:#6ee7b7;margin:.5rem 0}
+.callout{background:var(--surface);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:1rem 1.2rem;margin-top:1.2rem}
+.callout p{color:var(--text)}
+.toc{columns:2;column-gap:2rem;margin-top:1rem}.toc li{break-inside:avoid}
+@media (max-width:640px){.toc{columns:1}}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:.5rem 0}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--muted)}
+th{color:#fff}
+footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center}
+footer a{margin:0 .6rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">bringYour<span>OwnBrain</span>&trade;</div>
+  <h1>Native Companion guide <small style="color:var(--warn);font-size:.55em;font-weight:600">alpha</small></h1>
+  <p class="lead">The Native Companion is an optional program that lets the Free Artificial Intelligence&trade; extension run bigger GGUF models (14B&ndash;31B+) on your GPU through llama.cpp, generate images, and share your model with other programs through a local API. <strong>Most players don&rsquo;t need it:</strong> the extension&rsquo;s browser engine runs chat, speech, vision and the default models without it.</p>
+  <div class="callout">
+    <p>Something wrong? In the extension press <strong>&#128030; Report a bug</strong>, copy the report and paste it on the bug report page. See also <a href="known-issues.html">known issues</a>.</p>
+    <p style="margin-top:.6rem"><strong>Status, honestly:</strong> the prebuilt downloads are built and pass automated checks (&#9881;&#65039;: install, libraries and detection, on machines without a GPU), but they are not published yet: they first have to run on real Windows, Mac and Linux computers (&#9888;&#65039;). Until then, build it from source (sections 3&ndash;5). Nothing is code-signed yet, so Windows and macOS will warn about an unknown developer. If you try it, please report what worked and what didn&rsquo;t, with your GPU and system: that is what the alpha is for.</p>
+  </div>
+  <ol class="toc">
+    <li><a href="#need">Do you need it?</a></li>
+    <li><a href="#download">Download (recommended, coming)</a></li>
+    <li><a href="#windows">Windows, step by step</a></li>
+    <li><a href="#macos">macOS (Apple Silicon)</a></li>
+    <li><a href="#linux">Linux</a></li>
+    <li><a href="#allow">Turn it on in the extension</a></li>
+    <li><a href="#configure">Configure it</a></li>
+    <li><a href="#models">Add and use GGUF models</a></li>
+    <li><a href="#images">Images (optional)</a></li>
+    <li><a href="#server">Local API server for other programs</a></li>
+    <li><a href="#trouble">If something goes wrong</a></li>
+    <li><a href="#remove">Update or remove it</a></li>
+  </ol>
+</header>
+
+<section id="need">
+  <h2>1. Do you need it?</h2>
+  <p>Use it if you want models bigger than a browser can run well (about 4 GB and up), image generation, or an OpenAI-, Anthropic- or Ollama-compatible server on your own computer for tools such as OpenClaw, Node or Python scripts. Skip it if the built-in models are enough: nothing in the extension requires it.</p>
+  <table>
+    <tr><th>You need</th><th>Notes</th></tr>
+    <tr><td>Windows 10/11 (x64), macOS on Apple Silicon, or Linux (x64)</td><td>Chrome, Edge or Brave with the extension installed.</td></tr>
+    <tr><td>A GPU with an up-to-date driver</td><td>Windows and Linux use Vulkan (NVIDIA, AMD and Intel GPUs); Macs use Metal. It also runs on the CPU, slowly.</td></tr>
+    <tr><td>Enough memory for the model</td><td>A GGUF at Q4_K_M needs roughly 0.6 GB per billion parameters, plus room for the context: a 4B model about 2.5 GB, 8B about 5 GB, 26&ndash;31B about 16&ndash;20 GB (VRAM, or unified memory on a Mac).</td></tr>
+    <tr><td>Disk space</td><td>Models are big files; they are kept in one shared folder that other apps can reuse.</td></tr>
+  </table>
+</section>
+
+<section id="download">
+  <h2>2. Download (recommended)</h2>
+  <p><strong>Not published yet.</strong> When it is, the downloads appear on the <a href="https://github.com/joshuadd79/bring-your-own-brain/releases/latest" target="_blank" rel="noopener">releases page</a>, with a <code>SHA256SUMS.txt</code> to check them against. Each one contains <code>byob-native</code>, llama.cpp&rsquo;s <code>llama-server</code> and its libraries (MIT licence), and a double-click installer. No admin rights; everything goes into your user folder.</p>
+  <table>
+    <tr><th>System</th><th>Download</th><th>Then</th><th>If it warns you</th></tr>
+    <tr><td>Windows 10/11 (x64)</td><td><code>BYOB-Native-Companion-3.5.0-windows-x64.zip</code> (Vulkan: NVIDIA, AMD and Intel GPUs)</td><td>Unzip it, double-click <code>Install.cmd</code></td><td>&ldquo;Windows protected your PC&rdquo;: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</td></tr>
+    <tr><td>macOS (Apple Silicon)</td><td><code>BYOB-Native-Companion-3.5.0-macos-arm64.tar.gz</code> (Metal)</td><td>Open it, double-click <code>Install.command</code></td><td>If macOS says it can&rsquo;t check the file: open <strong>System Settings &gt; Privacy &amp; Security</strong>, choose <strong>Open Anyway</strong>, then double-click it again.</td></tr>
+    <tr><td>Linux (x64)</td><td><code>BYOB-Native-Companion-3.5.0-linux-x64.tar.gz</code> (Vulkan)</td><td>Unpack it, run <code>./Install.sh</code></td><td>Needs a Vulkan driver: the <code>libvulkan1</code> package plus your GPU&rsquo;s driver.</td></tr>
+  </table>
+  <p>Then continue at <a href="#allow">section 6</a>. To remove it later, double-click <code>Uninstall</code> in the same folder.</p>
+</section>
+
+<section id="windows">
+  <h2>3. Windows, step by step (build from source)</h2>
+  <p>About 30&ndash;45 minutes the first time, most of it downloads. Nothing here needs admin rights except installing Visual Studio&rsquo;s build tools.</p>
+
+  <h3>3.1 Install the build tools (once)</h3>
+  <ol>
+    <li>Install <a href="https://visualstudio.microsoft.com/visual-cpp-build-tools/" target="_blank" rel="noopener">Visual Studio Build Tools</a> and tick the workload <strong>Desktop development with C++</strong> (it includes the compiler and CMake).</li>
+    <li>Update your GPU driver (NVIDIA, AMD or Intel). Vulkan comes with the driver.</li>
+  </ol>
+
+  <h3>3.2 Get the source</h3>
+  <p>Unzip the v3.5-LOI source (the <code>byob-v3.5-LOI-source.zip</code> package, or the <a href="https://github.com/joshuadd79/bring-your-own-brain" target="_blank" rel="noopener">repository</a> once it is public). You need its <code>native-companion</code> folder.</p>
+
+  <h3>3.3 Build byob-native</h3>
+  <p>Open <strong>Developer PowerShell for VS</strong> from the Start menu (it has the compiler and CMake on its path), go to the <code>native-companion</code> folder and run:</p>
+  <pre><code>cd C:\path\to\v35loi\native-companion
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release</code></pre>
+  <p>The result is <code>build\Release\byob-native.exe</code>. It needs no network and no GPU SDK: the GPU work is done by llama.cpp&rsquo;s own program (next steps).</p>
+
+  <h3>3.4 Install it for Chrome, Edge and Brave</h3>
+  <p>In the same window (Windows blocks unsigned scripts by default, so the command allows this one for this run only):</p>
+  <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install\install-windows.ps1</code></pre>
+  <p>It copies <code>byob-native.exe</code> to <code>%LOCALAPPDATA%\BYOBrain\bin</code> and registers it (per user, in the registry) for the store extension and the current test build. If you load the extension unpacked from another folder, its ID differs: copy the ID from <code>chrome://extensions</code> and add <code>-ExtensionId &lt;your id&gt;</code> to the command.</p>
+
+  <h3>3.5 Add llama.cpp</h3>
+  <ol>
+    <li>From the <a href="https://github.com/ggml-org/llama.cpp/releases" target="_blank" rel="noopener">llama.cpp releases</a>, download the Windows Vulkan build: <code>llama-&lt;tag&gt;-bin-win-vulkan-x64.zip</code>, tag <strong>b8637 or later</strong> (needed for Gemma 4).</li>
+    <li>Right-click the zip, <strong>Properties</strong>, tick <strong>Unblock</strong>, OK (otherwise Windows may block the files inside).</li>
+    <li>Open the install folder: paste <code>%LOCALAPPDATA%\BYOBrain\bin</code> into File Explorer&rsquo;s address bar.</li>
+    <li>Copy <strong>every file</strong> from the zip into that folder, next to <code>byob-native.exe</code>. <code>llama-server.exe</code> alone is not enough: it needs the DLLs that come with it.</li>
+  </ol>
+  <p>NVIDIA users can use the CUDA build instead (often faster): the <code>…-bin-win-cuda-…-x64.zip</code> plus the matching <code>cudart-…</code> zip, both unpacked into the same folder.</p>
+
+  <h3>3.6 Check it from PowerShell (optional)</h3>
+  <pre><code>&amp; "$env:LOCALAPPDATA\BYOBrain\bin\byob-native.exe" --version
+&amp; "$env:LOCALAPPDATA\BYOBrain\bin\llama-server.exe" --version</code></pre>
+  <p>The first prints <code>byob-native 3.5.0 protocol 3</code>. The second prints llama.cpp&rsquo;s version and, with a working driver, your Vulkan GPU. If it fails, the DLLs are missing or blocked (step 3.5). Then go to <a href="#allow">section 6</a>.</p>
+</section>
+
+<section id="macos">
+  <h2>4. macOS (Apple Silicon), build from source</h2>
+  <ol>
+    <li>Install the Xcode Command Line Tools (<code>xcode-select --install</code>) and <a href="https://cmake.org/download/" target="_blank" rel="noopener">CMake</a>.</li>
+    <li>In Terminal, in the <code>native-companion</code> folder:
+      <pre><code>cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j
+./install/install-macos.sh</code></pre></li>
+    <li>Download <code>llama-&lt;tag&gt;-bin-macos-arm64.tar.gz</code> (b8637 or later), unpack it, and copy every file into <code>~/Library/Application Support/BYOBrain/bin</code>. Then clear the download flag so macOS doesn&rsquo;t block it: <code>xattr -dr com.apple.quarantine ~/Library/Application\ Support/BYOBrain/bin</code></li>
+  </ol>
+</section>
+
+<section id="linux">
+  <h2>5. Linux (x64), build from source</h2>
+  <ol>
+    <li>Install <code>g++</code>, <code>cmake</code> and a Vulkan driver (<code>libvulkan1</code> plus your GPU&rsquo;s driver).</li>
+    <li>In the <code>native-companion</code> folder:
+      <pre><code>cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j
+./install/install-linux.sh</code></pre></li>
+    <li>Download <code>llama-&lt;tag&gt;-bin-ubuntu-vulkan-x64.tar.gz</code> (b8637 or later), unpack it, and copy every file into <code>~/.local/share/byob/bin</code>.</li>
+  </ol>
+</section>
+
+<section id="allow">
+  <h2>6. Turn it on in the extension</h2>
+  <ol>
+    <li>Open the extension and go to <strong>Models &amp; Storage</strong>.</li>
+    <li>Press <strong>Allow native engine</strong>. Chrome asks once for permission (<code>nativeMessaging</code>, which only talks to the companion on this computer).</li>
+    <li>The engine box turns to <strong>&ldquo;Native engine connected&rdquo;</strong>, with the companion&rsquo;s version, your GPU and your RAM. If it still waits, press <strong>Check again</strong>.</li>
+    <li>If it says <strong>&ldquo;llama-server is missing&rdquo;</strong>, the llama.cpp files are not in the install folder (step 3.5): copy them, then press <strong>Check again</strong> in that note. No restart needed.</li>
+  </ol>
+</section>
+
+<section id="configure">
+  <h2>7. Configure it</h2>
+  <p>All in <strong>Models &amp; Storage &gt; Settings &gt; Engine &amp; memory</strong>. The defaults are sensible; change them when you know your machine.</p>
+  <table>
+    <tr><th>Setting</th><th>What it does</th><th>Suggestion</th></tr>
+    <tr><td><strong>Backend preference</strong></td><td><em>Auto (Prefer Native for &gt;4GB)</em>: big models go to the companion, small ones stay in the browser. <em>Native Preferred</em>: the companion whenever a native model fits. <em>Browser Only</em>: the companion is never used.</td><td>Auto</td></tr>
+    <tr><td><strong>Memory allotment</strong> (GB)</td><td>The most RAM/VRAM the extension may keep loaded at once, across all models. With the companion connected, Auto can see your real memory.</td><td>Auto, or a little under your VRAM (unified memory on a Mac)</td></tr>
+    <tr><td><strong>Max hot models</strong></td><td>How many models stay loaded at the same time. The least recently used idle model is unloaded first; a model that is generating is never unloaded.</td><td>Auto; 1 on a tight GPU</td></tr>
+    <tr><td><strong>Native model context when nobody asks</strong> (Advanced limits)</td><td>The context size a native model gets unless an app asks for another. 32k by default, stepped down to 16k or less if the model would not fit the allotment; never above the model&rsquo;s own maximum.</td><td>32k; lower it if loads fail for memory</td></tr>
+    <tr><td><strong>Automatically manage model installs</strong></td><td>Lets apps get the models they need; above the size limit you set, it asks first.</td><td>Your choice</td></tr>
+  </table>
+  <p>Per model: open <strong>Limits</strong> on an installed model to give it its own context size (bigger contexts use more memory); <strong>Reset to model defaults</strong> undoes it.</p>
+</section>
+
+<section id="models">
+  <h2>8. Add and use GGUF models</h2>
+  <ol>
+    <li>In <strong>Models &amp; Storage</strong>, find <strong>&#9889; Add a native (GGUF) model</strong>.</li>
+    <li>Type a Hugging Face repository (for example <code>Qwen/Qwen3-4B-GGUF</code>) or a link to a <code>.gguf</code> file, and press <strong>Check repo</strong>.</li>
+    <li>Pick a file and press its download button. <strong>Q4_K_M</strong> is a good first choice: small, with little quality loss. Files split into several parts are not supported yet.</li>
+    <li>When it finishes, the model appears in the catalog with a <em>Native</em> tag (for example &ldquo;Native Vulkan&rdquo;). Choose it in the role pickers (or press <strong>Use it</strong>) to make it the default for chat, or let apps ask for it.</li>
+    <li>Chat on the <strong>Home</strong> tab to try it. The first message loads the model (a few seconds to a minute for big ones); the engine box shows what is loaded and the memory in use. <strong>Unload from memory</strong> frees it.</li>
+  </ol>
+  <p>Start with a small model (4B) to check everything works, then go bigger. Gemma 4 models need llama.cpp b8637 or later.</p>
+</section>
+
+<section id="images">
+  <h2>9. Images (optional)</h2>
+  <ol>
+    <li>Download a <a href="https://github.com/leejet/stable-diffusion.cpp/releases" target="_blank" rel="noopener">stable-diffusion.cpp release</a> for your GPU (Vulkan for Windows and Linux, Metal for macOS) and copy <code>sd-server</code> and its libraries into the same install folder.</li>
+    <li>In <strong>Models &amp; Storage &gt; Optional models with licence limits</strong>, choose <strong>SD-Turbo</strong> and <strong>Accept licence &amp; install</strong> (about 2 GB). The licence screen always comes first.</li>
+    <li>Apps that ask for images now get them, made on your computer.</li>
+  </ol>
+</section>
+
+<section id="server">
+  <h2>10. Local API server for other programs</h2>
+  <p>Lets programs outside the browser (OpenClaw, Node, Python, anything that speaks the OpenAI, Anthropic or Ollama API) use your native model, on <code>127.0.0.1</code> only, protected by a private token.</p>
+  <ol>
+    <li>In <strong>Models &amp; Storage</strong>, open <strong>&#128268; Local API server</strong>.</li>
+    <li>Pick a native model, keep the port (<code>11435</code>) and choose a context: <em>64k (recommended for agents)</em> if you use OpenClaw or other agents, which want a 7B+ instruct model.</li>
+    <li>Press <strong>Start server</strong>. It shows the addresses: OpenAI-compatible <code>http://127.0.0.1:11435/v1</code>, Anthropic and Ollama <code>http://127.0.0.1:11435</code>, OpenAI Responses <code>/v1/responses</code>.</li>
+    <li>Use <strong>Copy token</strong> (programs send it as their API key), <strong>Copy OpenClaw config</strong> or <strong>Copy environment lines</strong> (<code>OPENAI_BASE_URL</code> and <code>OPENAI_API_KEY</code>).</li>
+    <li>It keeps running when you close the browser, until you press <strong>Stop server</strong>.</li>
+  </ol>
+  <p>From a terminal instead: <code>byob-native serve --model &lt;model&gt;</code> (in the install folder), stopped with Ctrl+C; <code>byob-native token</code> prints the token. Keep the token private, and don&rsquo;t show it on a stream. Browser pages are refused unless you approve their origin.</p>
+</section>
+
+<section id="trouble">
+  <h2>11. If something goes wrong</h2>
+  <table>
+    <tr><th>What you see</th><th>What to do</th></tr>
+    <tr><td>&ldquo;llama-server is missing&rdquo;, or a GGUF model won&rsquo;t load</td><td>The llama.cpp files are not in the install folder (step 3.5, or run the download&rsquo;s Install again). Copy all of them, then press <strong>Check again</strong>.</td></tr>
+    <tr><td>Windows: &ldquo;running scripts is disabled on this system&rdquo;</td><td>Use the full command in step 3.4 (<code>-ExecutionPolicy Bypass</code>); it changes nothing permanently.</td></tr>
+    <tr><td>Windows: llama-server.exe won&rsquo;t start, or antivirus removed a file</td><td>Unblock the zip before unpacking (step 3.5) and copy again. Unsigned files are sometimes quarantined: restore them, or allow the folder.</td></tr>
+    <tr><td>&ldquo;installed for a different extension&rdquo;</td><td>Run the install script again with your extension&rsquo;s ID (step 3.4).</td></tr>
+    <tr><td>Still waiting for the companion</td><td>Check that the install script finished without errors, then press Check again or restart the browser.</td></tr>
+    <tr><td>It runs, but slowly (the CPU is doing the work)</td><td><code>llama-server --version</code> should list your GPU. If not: update the GPU driver; on Linux install <code>libvulkan1</code>; on Windows with NVIDIA, try the CUDA build.</td></tr>
+    <tr><td>&ldquo;Not enough memory&rdquo; or the model fails while loading</td><td>Use a smaller quantization (Q4_K_M or lower), lower the context (section 7), unload other models, or raise the memory allotment if your GPU has room.</td></tr>
+    <tr><td>A model starts but fails</td><td>Each model writes a log: <code>%APPDATA%\BYOBrain\run</code> (Windows), <code>~/Library/Application Support/BYOBrain/run</code> (macOS), <code>~/.config/byob/run</code> (Linux), file <code>native-&lt;model&gt;.log</code>.</td></tr>
+  </table>
+</section>
+
+<section id="remove">
+  <h2>12. Update or remove it</h2>
+  <ul>
+    <li><strong>Update:</strong> build or download the new version and run the install script (or Install) again. It replaces the program files; your models and anything else you put in the folder, such as <code>sd-server</code>, stay.</li>
+    <li><strong>New llama.cpp:</strong> copy a newer release over the old files in the install folder.</li>
+    <li><strong>Remove:</strong> run the script with <code>-Uninstall</code> (Windows) or <code>--uninstall</code> (macOS, Linux), or double-click <code>Uninstall</code> in a download. Downloaded models are kept unless you add <code>-RemoveModels</code> / <code>--remove-models</code>.</li>
+  </ul>
+</section>
+
+<footer>
+  <a href="index.php">Docs home</a>
+  <a href="documentation.html">Documentation</a>
+  <a href="known-issues.html">Known issues</a>
+  <a href="https://freeartificialintelligence.org" target="_blank" rel="noopener">Free AI Apps Marketplace</a>
+  <p style="margin-top:.8rem">bringYourOwnBrain SDK v3.5: the SDK, extension and Native Companion are Apache-2.0. llama.cpp is MIT-licensed.</p>
+  <p style="margin-top:1.2rem">Vibe-coded with AI. Deployment managed by Claude (AI) and Joshua (Responsible Human): every change is reviewed and approved by a human before it goes live.</p>
+  <p style="margin-top:.8rem"><a href="https://freeartificialintelligence.org/contact/">Report a bug</a> <a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/issues">Report it on GitHub</a> <a href="changelog.html">Changelog</a></p>
+  <p style="margin-top:.8rem;font-size:.85rem"><!--stamp-->Last updated: see the changelog<!--/stamp--></p>
+</footer>
+
+</div>
+</body>
+</html>
