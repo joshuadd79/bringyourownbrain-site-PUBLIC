@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP: model weights from Hugging Face; engine code from jsDelivr; WebLLM's GPU model libraries from raw.githubusercontent.com (mlc-ai). Nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://raw.githubusercontent.com data: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<!-- v2 (connect-v2.html): same hub as connect.html, plus the Crisis-Management Receipt (tokens and data saved by computing locally). Your live connect.html is NOT modified. -->
+<title>bringYourOwnBrain.org — Local AI Hub</title>
+<style>
+  :root { --bg:#020617; --card:#0f172a; --line:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --green:#10b981; --green-d:#059669; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:transparent; color:var(--text);
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:10px; }
+  .green { background:var(--green); color:#04110c; font-weight:700; padding:10px 16px; }
+  .green:hover { background:var(--green-d); color:#fff; }
+  .green:disabled { opacity:.5; cursor:default; }
+  .ghost { background:none; border:1px solid #475569; color:var(--muted); padding:8px 12px; font-size:12px; }
+  .ghost:hover { border-color:#94a3b8; color:#fff; }
+  .danger:hover { border-color:#ef4444; color:#fca5a5; }
+  a.linkbtn { display:inline-block; text-decoration:none; border-radius:10px; font:inherit; }
+  a.green.linkbtn:hover { color:#fff; }
+  a.ghost.linkbtn { padding:8px 12px; font-size:12px; }
+
+  #compact { height:100%; display:flex; align-items:center; justify-content:center; }
+  #btnConnect { width:100%; height:100%; border-radius:12px; font-size:15px; }
+  #btnConnect.connected { background:#06281e; color:#34d399; border:1px solid var(--green); }
+
+  #wizard { display:none; position:fixed; inset:0; background:var(--bg); overflow:auto;
+    align-items:center; justify-content:center; padding:16px; }
+  body.expanded #compact { display:none; }
+  body.expanded #wizard { display:flex; }
+  .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .brand { font-weight:700; font-size:15px; margin-bottom:14px; }
+  .brand small { font-weight:600; font-size:10px; color:#34d399; border:1px solid #10b98155; background:#10b98122; border-radius:4px; padding:2px 6px; margin-left:6px; }
+  .dots { display:flex; gap:6px; margin-bottom:16px; }
+  .dots i { flex:1; height:4px; border-radius:2px; background:var(--line); }
+  .dots i.on { background:var(--green); }
+  h2 { margin:0 0 6px; font-size:16px; }
+  p { margin:0 0 12px; color:var(--muted); }
+  ul { margin:0 0 14px; padding-left:18px; color:var(--muted); }
+  li { margin-bottom:4px; }
+  section { display:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  #captchaBox { min-height:78px; margin:12px 0; }
+  .notice { display:none; margin-bottom:12px; padding:10px 12px; border-radius:8px; font-size:13px; }
+  .notice.error { background:#450a0a; border:1px solid #7f1d1d; color:#fca5a5; }
+  .notice.success { background:#06281e; border:1px solid #10b98155; color:#34d399; }
+  .big { width:100%; padding:14px 16px; text-align:left; font-size:15px; }
+  .big small { display:block; font-weight:500; font-size:12px; opacity:.8; margin-top:2px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:10px 0 6px; }
+  .bar > div { height:100%; width:3%; background:var(--green); transition:width .2s; }
+  .mono { font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); }
+  .promo { border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+  .promo p { margin-bottom:8px; }
+  .promo .row { margin-top:6px; }
+  .cmr { border:1px dashed #10b98188; background:#06281e66; border-radius:12px; padding:12px; margin:14px 0 4px; }
+  .cmr .cmrTitle { font-weight:700; font-size:13px; margin-bottom:8px; }
+  .cmr .cmrGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cmr .cmrGrid div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cmr .cmrGrid b { display:block; font-size:17px; color:#34d399; }
+  .cmr .cmrGrid span { font-size:11px; color:var(--muted); line-height:1.3; display:block; }
+  .cmr .cmrNote { font-size:11px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="compact"><button id="btnConnect" class="green">Connect local AI</button></div>
+
+<div id="wizard">
+  <div class="card">
+    <div class="brand">⚡ bringYourOwnBrain.org <small>Local AI Hub</small></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div id="notice" class="notice"></div>
+
+    <section id="s0">
+      <h2>⚠️ Before you connect</h2>
+      <ul>
+        <li>This is a small AI model running on <b>your device</b>. It can be <b>wrong</b>, make things up (“hallucinate”), and sometimes say strange, inappropriate or offensive things.</li>
+        <li>Don’t rely on it for facts, or for medical, legal, financial or safety decisions, and don’t share private or sensitive information with it.</li>
+        <li>This AI feature is intended for <b>mature audiences (18+)</b>. Under our Terms of Service (coming soon), people under 18 may not connect unless a parent or guardian has reviewed this notice and consents.</li>
+      </ul>
+      <div class="row">
+        <button class="green" id="btnAgree">I agree (I’m 18+, or I have parent/guardian consent)</button>
+        <button class="ghost" id="btnDisagree">Cancel</button>
+      </div>
+    </section>
+
+    <section id="s1">
+      <h2>Step 1 of 3 · Allow this site</h2>
+      <div id="captchaWrap" style="display:none">
+        <p>Quick check before your browser connects to local AI.</p>
+        <div id="captchaBox"></div>
+        <div class="row"><button class="green" id="btnCaptchaRetry" style="display:none">Retry</button></div>
+      </div>
+      <div id="consentWrap">
+        <p><b id="consentOrigin">This site</b> wants to use the AI model on <b>your device</b>. Nothing you type leaves your browser.</p>
+        <div class="row">
+          <button class="green" id="btnConsentAllow">Allow</button>
+          <button class="ghost" id="btnConsentDeny">Not now</button>
+        </div>
+        <p class="mono" style="margin-top:10px">Your choice is remembered for this site.</p>
+      </div>
+      <div class="row"><button class="ghost" id="btnCancel">Cancel</button></div>
+    </section>
+
+    <section id="s2">
+      <h2>Step 2 of 3 · What happens next</h2>
+      <p>Step 3 will ask your browser for <b>storage access</b>. Why:</p>
+      <ul>
+        <li>The AI model downloads once from Hugging Face and is saved on <b>your device</b>.</li>
+        <li>Storage access lets every game you play reuse that same download instead of fetching it again.</li>
+        <li>Nothing you type is sent to a server. The model runs entirely in your browser.</li>
+      </ul>
+      <div class="row"><button class="green" id="btnS2">Continue</button></div>
+    </section>
+
+    <section id="s3">
+      <h2>Step 3 of 3 · Allow storage access</h2>
+      <p id="s3msg">Checking…</p>
+      <div class="row">
+        <button class="green" id="btnAllow" style="display:none">Allow storage access</button>
+        <button class="green" id="btnS3Continue" style="display:none">Continue</button>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2>Choose your model</h2>
+      <p>Three open models (Apache-2.0). Each one downloads once from Hugging Face and is saved on your device. It runs on your GPU (WebGPU) when your device has one, otherwise on your CPU. You can change it later.</p>
+      <div id="modelList"></div>
+      <p class="mono" id="gpuHint"></p>
+      <div class="row"><button class="ghost" id="btnKeepModel" style="display:none">Keep the current model</button></div>
+    </section>
+
+    <section id="s5">
+      <h2 id="pTitle">Loading…</h2>
+      <div class="bar"><div id="pBar"></div></div>
+      <div class="mono"><span id="pPct">…</span> · <span id="pDetail">Starting engine…</span></div>
+    </section>
+
+    <section id="s6">
+      <h2>✅ Connected</h2>
+      <p id="readyMsg"></p>
+      <div class="row">
+        <button class="green" id="btnClose">Back to game</button>
+        <button class="ghost" id="btnChangeModel">Change model</button>
+        <button class="ghost" id="btnForget">Forget this site</button>
+        <button class="ghost danger" id="btnUninstall">Uninstall model</button>
+      </div>
+      <div class="cmr">
+        <div class="cmrTitle">🧾 Your Crisis-Management Receipt</div>
+        <div class="cmrGrid">
+          <div><b class="cmrTok">0</b><span>tokens computed locally instead of in a data center</span></div>
+          <div><b class="cmrGb">0.00 GB</b><span>data not re-downloaded (model loaded from your device)</span></div>
+        </div>
+        <div class="cmrNote">Counted on this device only. Tokens are estimates (characters ÷ 4). <span class="cmrWhere"></span></div>
+      </div>
+      <div class="promo">
+        <p>🧭 <b>Discover free, open-source BYOB apps &amp; games:</b></p>
+        <div class="row"><a class="green linkbtn" href="https://freeartificialintelligence.org" target="_blank" rel="noopener">freeartificialintelligence.org</a></div>
+        <p style="margin-top:14px">Loving local AI? Discover more games at Hackathon Games.</p>
+        <div class="row">
+          <a class="ghost linkbtn" href="https://hackathon.games" target="_blank" rel="noopener">Visit catalog</a>
+        </div>
+        <p style="margin-top:14px"><b>Developers:</b> build your own AI game for free with no API costs when you power your apps with BYOB.</p>
+        <div class="row">
+          <a class="ghost linkbtn" href="https://bringyourownbrain.org" target="_blank" rel="noopener">Get Started</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Welcome back: shown to returning users who just need one click to re-grant storage access -->
+    <section id="s7">
+      <h2>👋 Welcome back!</h2>
+      <p>🧭 Discover free, open-source BYOB apps &amp; games:</p>
+      <div class="row">
+        <a class="green linkbtn" href="https://freeartificialintelligence.org" target="_blank" rel="noopener">freeartificialintelligence.org</a>
+        <a class="ghost linkbtn" href="https://hackathon.games" target="_blank" rel="noopener">Hackathon Games</a>
+      </div>
+      <div class="cmr">
+        <div class="cmrTitle">🧾 Your Crisis-Management Receipt</div>
+        <div class="cmrGrid">
+          <div><b class="cmrTok">0</b><span>tokens computed locally instead of in a data center</span></div>
+          <div><b class="cmrGb">0.00 GB</b><span>data not re-downloaded (model loaded from your device)</span></div>
+        </div>
+        <div class="cmrNote">Counted on this device only. Tokens are estimates (characters ÷ 4). <span class="cmrWhere"></span></div>
+      </div>
+      <div class="promo">
+        <p><b>Developers:</b> build your own AI game for free with no API costs when you power your apps with BYOB.</p>
+        <div class="row">
+          <a class="ghost linkbtn" href="https://bringyourownbrain.org" target="_blank" rel="noopener">Get Started</a>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="green" id="btnReconnect">Reconnect local AI</button>
+        <button class="ghost" id="btnReconnectCancel">Not now</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+import { loadTier, unloadActiveEngine, getEngineInfo, setSharedCaches, setStatsSink, MODELS, DEFAULT_TIER } from './offscreen-v2.js';
+
+const REQUIRE_CAPTCHA = false;
+const RECAPTCHA_SITE_KEY = 'null';
+// Dec 17: the player picks one of three models (MODELS in offscreen-v2.js). The choice is saved with the install, in the shared storage.
+const modelOf = (tier) => MODELS[tier] || MODELS[DEFAULT_TIER];
+const savedTier = () => { const t = (getInstalled() || {}).tier; return MODELS[t] ? t : DEFAULT_TIER; };
+
+const KEY_ACK = 'byob_notice_ack', ACK_VERSION = 1; // bump ACK_VERSION whenever the notice text changes materially
+const KEY_MODEL = 'byob_installed_model', KEY_ONB = 'byob_onboarded', KEY_TIER = 'byob_activeTier', WIZ = 'byob_wiz', KEY_AUTH = 'byob_authorized_origins';
+const KEY_SEEN = 'byob_seen'; // plain (per-site) localStorage marker: this browser has completed setup on this site before
+const $ = (id) => document.getElementById(id);
+
+// Cross-origin access to window.top can throw in some sandboxed contexts, so guard it.
+let inIframe = false;
+try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+
+let pendingOrigin = null, parentOrigin = null, authOk = false, storageOk = false, ready = false, busy = false, manageOpen = false;
+
+globalThis.BYOB_GATE = (e) => ready && authOk && e.origin === (inIframe ? parentOrigin : location.origin) && (!inIframe || e.source === window.parent);
+
+// ---- Shared-storage layer -------------------------------------------------
+// Chrome: document.hasStorageAccess() is TRUE whenever 3rd-party cookies are allowed, but localStorage /
+// Cache API stay PARTITIONED per game site. The real unpartitioned buckets only come from the
+// StorageAccessHandle returned by requestStorageAccess({all:true}). Safari/Firefox have no handle API;
+// a plain grant (+ reload) switches the normal document storage to the shared bucket.
+const HANDLE_API = typeof window.StorageAccessHandle !== 'undefined' || 'StorageAccessHandle' in window;
+let sharedHandle = null;
+const kv = () => (sharedHandle ? sharedHandle.localStorage : localStorage);
+const load = (k) => { try { return JSON.parse(kv().getItem(k)); } catch { return null; } };
+const save = (k, v) => { try { kv().setItem(k, JSON.stringify(v)); } catch {} };
+const drop = (k) => { try { kv().removeItem(k); } catch {} };
+
+// ---- Crisis-Management Receipt: lives in the SAME shared storage as the model and approvals (kv()) ----
+const KEY_CMR = 'byob_cmr';
+const getCmr = () => ({ inTok: 0, outTok: 0, chats: 0, loads: 0, bytes: 0, ...(load(KEY_CMR) || {}) });
+function bumpCmr(d) { const s = getCmr(); for (const k in d) s[k] = (s[k] || 0) + d[k]; save(KEY_CMR, s); renderCmr(); }
+function renderCmr() {
+  const s = getCmr(), tok = Math.round(s.inTok + s.outTok).toLocaleString(), gb = (s.bytes / 1e9).toFixed(2) + ' GB';
+  document.querySelectorAll('.cmrTok').forEach((e) => { e.textContent = tok; });
+  document.querySelectorAll('.cmrGb').forEach((e) => { e.textContent = gb; });
+  const where = sharedHandle ? 'Shared by every app that uses bringYourOwnBrain on this browser.' : 'Saved in this browser for this site (allow storage access to share it across apps).';
+  document.querySelectorAll('.cmrWhere').forEach((e) => { e.textContent = where; });
+}
+setStatsSink(bumpCmr);
+
+const markSeen = () => { try { localStorage.setItem(KEY_SEEN, '1'); } catch {} };
+const wasSeen = () => { try { return localStorage.getItem(KEY_SEEN) === '1'; } catch { return false; } };
+const clearSeen = () => { try { localStorage.removeItem(KEY_SEEN); } catch {} };
+
+function useHandle(h) {
+  sharedHandle = h; setSharedCaches(h.caches);
+  try { if (h.localStorage.getItem(KEY_MODEL)) markSeen(); } catch {} // existing install found in the shared bucket: remember this site has been set up
+  // WebLLM reads the global caches/indexedDB; point them at the shared (unpartitioned) buckets.
+  try { Object.defineProperty(window, 'caches', { configurable: true, get: () => h.caches }); } catch {}
+  try { Object.defineProperty(window, 'indexedDB', { configurable: true, get: () => h.indexedDB }); } catch {}
+}
+
+// Only succeeds without a click if this browser already remembers a grant for this game site.
+async function trySilentHandle() {
+  if (!inIframe || sharedHandle) return !!sharedHandle;
+  try {
+    const p = await navigator.permissions.query({ name: 'storage-access' });
+    if (p.state !== 'granted') return false;
+    const h = await document.requestStorageAccess({ caches: true, localStorage: true, indexedDB: true });
+    if (h && h.localStorage && h.caches) { useHandle(h); return true; }
+  } catch {}
+  return false;
+}
+
+const getInstalled = () => load(KEY_MODEL);
+const hasAck = () => { const a = load(KEY_ACK); return !!a && a.v === ACK_VERSION; };
+const saveAck = () => save(KEY_ACK, { v: ACK_VERSION, t: Date.now() });
+const siteOrigin = () => (inIframe ? parentOrigin : location.origin);
+const isAuthorized = (o) => !!o && (load(KEY_AUTH) || []).includes(o);
+const authorize = (o) => { const l = (load(KEY_AUTH) || []).filter((x) => x !== o); l.unshift(o); save(KEY_AUTH, l); };
+const forget = (o) => save(KEY_AUTH, (load(KEY_AUTH) || []).filter((x) => x !== o));
+const readWiz = () => { try { const w = JSON.parse(sessionStorage.getItem(WIZ) || 'null'); return w && Date.now() - w.ts < 600000 ? w : null; } catch { return null; } };
+const writeWiz = (o) => { try { sessionStorage.setItem(WIZ, JSON.stringify({ ...o, ts: Date.now() })); } catch {} };
+const clearWiz = () => { try { sessionStorage.removeItem(WIZ); } catch {} };
+
+// Dec 17 fix: a local file:/// app has the opaque origin "null", and postMessage(msg, 'null') throws (seen Dec 16: 44 errors, no
+// handshake). For that case only, reply with '*'; it still goes only to window.parent, which the HELLO check below confirmed is a local file.
+function toParent(msg) { if (inIframe && parentOrigin) window.parent.postMessage({ ...msg }, parentOrigin === 'null' ? '*' : parentOrigin); }
+// Local files must keep working (owner rule). A sandboxed frame on a website ALSO shows "null": refuse that one, so it can't borrow
+// the approval given to local files. Chrome tells them apart with location.ancestorOrigins ("file://" vs "null"). Other browsers can't tell: allow, as before.
+function parentIsLocalFile() { const a = location.ancestorOrigins; if (!a || !a.length) return true; return a[0] === 'file://'; }
+const originLabel = (o) => (o === 'null' ? 'This local file (file://)' : o);
+
+function show(n) {
+  if (n === 6 || n === 7) renderCmr();
+  for (let i = 0; i <= 7; i++) $('s' + i).style.display = i === n ? 'block' : 'none';
+  $('dots').style.display = n === 7 ? 'none' : 'flex'; // no step dots on the welcome-back page
+  [...$('dots').children].forEach((d, i) => d.className = i < Math.min(n, 4) ? 'on' : '');
+}
+function notice(t, type = 'error') { const el = $('notice'); el.textContent = t; el.className = 'notice ' + type; el.style.display = 'block'; }
+const hideNotice = () => { $('notice').style.display = 'none'; };
+
+function expand() { document.body.classList.add('expanded'); toParent({ type: 'BYOB_UI', action: 'expand' }); }
+function collapse() { if (!inIframe) return; document.body.classList.remove('expanded'); manageOpen = false; toParent({ type: 'BYOB_UI', action: 'collapse' }); }
+
+function refreshCompact() {
+  const b = $('btnConnect');
+  b.textContent = ready ? '✅ Local AI connected' : 'Connect local AI';
+  b.className = ready ? 'connected' : 'green';
+}
+
+async function hasStorageAccess() {
+  if (!inIframe) return true;
+  if (sharedHandle) return true;
+  // If we are on Chrome/Edge and don't have sharedHandle, we are in the partition trap!
+  if (navigator.userAgent.includes('Chrome') || navigator.userAgent.includes('Edge')) {
+    return false;
+  }
+  try { return await document.hasStorageAccess(); } catch { return false; }
+}
+
+window.addEventListener('message', (e) => {
+  if (!inIframe || e.source !== window.parent || !e.data) return;
+  if (e.data.type === 'BYOB_HELLO') {
+    if (!/^https?:\/\//.test(e.origin) && !(e.origin === 'null' && parentIsLocalFile())) return;
+    parentOrigin = e.origin;
+    toParent({ type: 'BYOB_UI', action: document.body.classList.contains('expanded') ? 'expand' : 'collapse' });
+    toParent({ type: 'BYOB_STATE', state: ready ? 'ready' : 'idle' });
+  } else if (e.data.type === 'BYOB_OPEN' && e.origin === parentOrigin && !document.body.classList.contains('expanded')) {
+    openFlow(); // the host page's own Connect button was clicked: start the flow (its first step is the notice, which needs a click here)
+  }
+});
+
+let widgetId = null;
+function loadRecaptcha() {
+  return new Promise((res, rej) => {
+    if (window.grecaptcha && window.grecaptcha.render) return res();
+    window.byobCaptchaLoaded = () => res();
+    const s = document.createElement('script');
+    s.src = 'https://www.google.com/recaptcha/api.js?render=explicit&onload=byobCaptchaLoaded';
+    s.async = true;
+    s.onerror = () => rej(new Error('Could not load reCAPTCHA.'));
+    document.head.append(s);
+  });
+}
+
+async function startFlow() {
+  authOk = false; hideNotice();
+  if (!hasAck()) { show(0); return; } // safety / 18+ notice comes before anything else
+  show(1);
+  $('consentWrap').style.display = 'none'; $('captchaWrap').style.display = 'none';
+  if (!REQUIRE_CAPTCHA) return consentStage();
+  $('captchaWrap').style.display = 'block'; $('btnCaptchaRetry').style.display = 'none';
+  try {
+    await loadRecaptcha();
+    if (widgetId !== null) window.grecaptcha.reset(widgetId);
+    else widgetId = window.grecaptcha.render('captchaBox', {
+      sitekey: RECAPTCHA_SITE_KEY, theme: 'dark',
+      callback: () => setTimeout(consentStage, 400)
+    });
+  } catch (e) { notice(e.message); $('btnCaptchaRetry').style.display = 'inline-block'; }
+}
+
+function consentStage() {
+  const o = siteOrigin();
+  if (!o) { notice('Waiting for game page. Try again in a moment.'); show(1); return; }
+  if (isAuthorized(o)) return grant(o, true); // authorized on an earlier visit
+  $('captchaWrap').style.display = 'none';
+  $('consentOrigin').textContent = originLabel(o);
+  $('consentWrap').style.display = 'block';
+}
+
+async function grant(o, priorAuth = false) {
+  authOk = true; pendingOrigin = o; authorize(o);
+  storageOk = await hasStorageAccess();
+  const returning = priorAuth || wasSeen() || (load(KEY_ONB) && getInstalled());
+  if (returning) {
+    // Returning user: connect straight away if storage is ready, otherwise show the
+    // friendly welcome-back page (its button performs the click-required storage request).
+    return storageOk ? connectModel(false) : show(7);
+  }
+  show(2);
+}
+
+async function enterStep3() {
+  show(3); hideNotice();
+  storageOk = await hasStorageAccess();
+  $('btnAllow').style.display = storageOk ? 'none' : 'inline-block';
+  $('btnS3Continue').style.display = storageOk ? 'inline-block' : 'none';
+  $('s3msg').textContent = storageOk
+    ? '✅ Storage access verified.'
+    : 'Click the button — your browser will ask permission. This lets your downloaded model be shared across games.';
+}
+
+// Shared by the Step 3 button and the welcome-back "Reconnect" button (needs a user click).
+async function requestStorage() {
+  hideNotice();
+  try {
+    try {
+      const h = await document.requestStorageAccess({ caches: true, localStorage: true, indexedDB: true });
+      if (h && h.localStorage && h.caches) {
+        useHandle(h);
+        if (pendingOrigin) authorize(pendingOrigin);
+        saveAck();
+        storageOk = true;
+        markSeen();
+        notice('✅ Storage access verified.', 'success');
+        setTimeout(afterStorage, 600);
+        return;
+      }
+    } catch (e) {}
+    await document.requestStorageAccess();
+    markSeen();
+    writeWiz({ auth: true, origin: pendingOrigin, ack: true });
+    location.reload();
+  } catch (err) { notice('Storage access was not granted (' + ((err && err.name) || 'error') + '). Please try again.'); }
+}
+$('btnAllow').addEventListener('click', requestStorage);
+$('btnReconnect').addEventListener('click', requestStorage);
+
+function afterStorage() { getInstalled() && load(KEY_ONB) ? connectModel(false) : showPicker(); }
+
+// The model picker: one button per model, the saved one (or the default) highlighted.
+function showPicker() {
+  const list = $('modelList'); list.textContent = '';
+  const hasGpu = !!navigator.gpu, current = getInstalled() ? savedTier() : DEFAULT_TIER;
+  for (const [tier, m] of Object.entries(MODELS)) {
+    const b = document.createElement('button');
+    b.className = 'big ' + (tier === current ? 'green' : 'ghost');
+    b.style.marginBottom = '8px';
+    b.append(document.createTextNode(m.short + (tier === current && getInstalled() ? '  ·  current' : '') + '  ·  ~' + m.downloadGB + ' GB'));
+    const sm = document.createElement('small');
+    sm.textContent = m.note + (m.gpuBest && !hasGpu ? ' This device has no WebGPU: choose Qwen2.5 0.5B unless you can wait.' : '');
+    b.append(sm);
+    b.addEventListener('click', () => connectModel(true, tier));
+    list.append(b);
+  }
+  $('btnKeepModel').style.display = getInstalled() && load(KEY_ONB) ? 'inline-block' : 'none';
+  $('gpuHint').textContent = hasGpu ? 'This browser has WebGPU: the larger models should run well.' : 'This browser has no WebGPU: models run on the CPU, which is slower.';
+  show(4);
+}
+
+async function connectModel(installing, tier) {
+  if (busy) return; busy = true; hideNotice(); show(5);
+  tier = MODELS[tier] ? tier : savedTier();
+  const m = modelOf(tier);
+  $('pTitle').textContent = (installing ? 'Installing ' : 'Loading ') + m.name + '…';
+  let shown = 0; const files = {}, mb = (n) => (n / 1048576).toFixed(0);
+  const setPct = (p, t) => {
+    p = Math.max(shown, Math.min(99, p)); shown = p;
+    $('pBar').style.width = p + '%'; $('pPct').textContent = p + '%'; if (t) $('pDetail').textContent = t;
+  };
+
+  try {
+    try { localStorage.setItem(KEY_TIER, tier); } catch {}   // the engine reads this when an app chats
+    await loadTier(tier, (i) => {
+      if (i && i.status === 'pct') { setPct(i.pct, i.text); return; } // GPU engine (WebLLM)
+      if (!i || !i.file) return;
+      files[i.file] ||= { l: 0, t: 0 };
+      if (i.status === 'progress') { files[i.file].l = i.loaded || 0; files[i.file].t = i.total || 0; }
+      let big = null; for (const f of Object.values(files)) if (!big || f.t > big.t) big = f;
+      if (big && big.t > 1048576) {
+        if (big.l >= big.t) setPct(99, 'Building engine in memory…');
+        else setPct(Math.floor(big.l / big.t * 100), (installing ? 'Downloading ' : 'Loading ') + mb(big.l) + 'MB / ' + mb(big.t) + 'MB');
+      }
+    });
+
+    const info = getEngineInfo();
+    save(KEY_MODEL, { tier, name: m.name, device: info.device, installedAt: (getInstalled() || {}).installedAt || Date.now() });
+    save(KEY_ONB, 1);
+    markSeen();
+    ready = true; refreshCompact(); showReady();
+    toParent({ type: 'BYOB_STATE', state: 'ready' });
+    setTimeout(() => { if (ready && !manageOpen) collapse(); }, installing ? 1500 : 500);
+  } catch (e) {
+    notice((e && e.message) || String(e)); showPicker();
+    toParent({ type: 'BYOB_STATE', state: 'error', message: (e && e.message) || String(e) });
+  } finally { busy = false; }
+}
+
+function showReady() {
+  const d = getEngineInfo().device;
+  $('readyMsg').textContent = (getEngineInfo().name || modelOf(savedTier()).name) + ' is running on your ' + (d === 'webgpu' ? 'GPU (WebGPU)' : 'CPU (WASM)') + '. Games can now talk to it.';
+  show(6);
+}
+
+// Wiring
+async function openFlow() {
+  expand();
+  await trySilentHandle();
+  if (ready) { manageOpen = true; showReady(); } else startFlow();
+}
+
+$('btnConnect').addEventListener('click', openFlow);
+$('btnAgree').addEventListener('click', () => { saveAck(); startFlow(); });
+$('btnDisagree').addEventListener('click', () => { collapse(); toParent({ type: 'BYOB_STATE', state: 'denied' }); });
+$('btnCancel').addEventListener('click', collapse);
+$('btnCaptchaRetry').addEventListener('click', startFlow);
+$('btnConsentAllow').addEventListener('click', () => grant(siteOrigin()));
+$('btnConsentDeny').addEventListener('click', () => { collapse(); toParent({ type: 'BYOB_STATE', state: 'denied' }); });
+$('btnReconnectCancel').addEventListener('click', () => { collapse(); toParent({ type: 'BYOB_STATE', state: 'idle' }); });
+$('btnForget').addEventListener('click', () => { forget(siteOrigin()); clearSeen(); ready = false; authOk = false; location.reload(); });
+$('btnS2').addEventListener('click', enterStep3);
+$('btnS3Continue').addEventListener('click', afterStorage);
+$('btnKeepModel').addEventListener('click', () => connectModel(false));
+$('btnChangeModel').addEventListener('click', () => { manageOpen = true; ready = false; refreshCompact(); toParent({ type: 'BYOB_STATE', state: 'idle' }); showPicker(); });
+$('btnClose').addEventListener('click', collapse);
+$('btnUninstall').addEventListener('click', async () => {
+  ready = false; authOk = false;
+  await unloadActiveEngine();
+  try {
+    const cs = sharedHandle ? sharedHandle.caches : caches;
+    for (const k of await cs.keys()) {
+      if (/transformers|byob|webllm|web-llm|qwen|mlc/i.test(k)) await cs.delete(k);
+    }
+  } catch {}
+  try {
+    for (const d of (await indexedDB.databases?.()) || []) {
+      if (/transformers|onnx|webllm|web-llm|mlc/i.test(d.name || '')) indexedDB.deleteDatabase(d.name);
+    }
+  } catch {}
+  drop(KEY_MODEL); drop(KEY_ONB); drop(KEY_AUTH); clearWiz(); clearSeen();
+  location.reload();
+});
+
+(async () => {
+  await trySilentHandle();
+  if (getInstalled()) markSeen();
+  refreshCompact();
+  const wiz = readWiz();
+  if (wiz && wiz.auth) {
+    clearWiz(); authOk = true; pendingOrigin = wiz.origin || null; document.body.classList.add('expanded');
+    if (wiz.ack) saveAck(); // storage just switched buckets: re-save the acknowledgement
+    storageOk = await hasStorageAccess();
+    if (storageOk) { if (pendingOrigin) authorize(pendingOrigin); show(3); notice('✅ Storage access verified.', 'success'); setTimeout(afterStorage, 900); }
+    else { await enterStep3(); notice('Storage access still isn’t granted.'); }
+  }
+})();
+</script>
+</body>
+</html>
