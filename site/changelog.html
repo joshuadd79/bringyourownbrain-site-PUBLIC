@@ -50,6 +50,33 @@ footer a{margin:0 .6rem}
 <section>
   <article class="entry">
     <time datetime="2026-12-29">December 29, 2026</time>
+    <h2>Developer guide checked against v3.5</h2>
+    <p>The <a href="documentation.html">developer guide</a> was checked line by line against the v3.5 source code, and its code examples were run in a browser. Several facts were wrong and some parts were missing.</p>
+    <h3>Corrected</h3>
+    <ul>
+      <li>The SDK keeps trying to connect for about 15 seconds, not 5. The starter code no longer says &ldquo;Cannot reach&rdquo; while it is still connecting.</li>
+      <li>The 1,024-token reply limit applies to the website hub only, and messages are not cut at 64 or at 32,000 characters.</li>
+      <li>Older SDK file names that are no longer on this site were removed.</li>
+      <li>Bugs in three code examples: replacing a request, preparing lines in advance, and leftover test code.</li>
+    </ul>
+    <h3>Added</h3>
+    <ul>
+      <li>The three ways a model can run, and what a visitor sees on the website hub, including the three model choices.</li>
+      <li>How many sites share one model download.</li>
+      <li>How to tell people that an app needs the extension.</li>
+      <li>A contents menu on phones. The guide no longer scrolls sideways there.</li>
+    </ul>
+    <p>Labels for older versions are gone. <a href="llms.txt">llms.txt</a>, the short version for AI assistants, was corrected to match.</p>
+    <h3>Not tested yet</h3>
+    <p>The code examples ran with the real SDK and a stand-in for the model. They still need a run with a real model.</p>
+    <dl>
+      <dt>Prepared by</dt><dd>Claude (AI)</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
+      <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/5">Pull request #5</a></dd>
+    </dl>
+  </article>
+  <article class="entry">
+    <time datetime="2026-12-29">December 29, 2026</time>
     <h2>Home page rewrite</h2>
     <p>The home page now describes the whole project. The old page was written for web games and no longer matched what the project does.</p>
     <h3>What changed</h3>
