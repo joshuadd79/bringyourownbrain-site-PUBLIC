@@ -1,18 +1,24 @@
 # bringYourOwnBrain (BYOB) Web SDK v3.5: rules for AI coding assistants
-# Source of truth for the BYOB SDK: https://bringyourownbrain.org/documentation.html (this file is its condensed form). If a method, option, role or RESULT FIELD
-# is not documented here or there, do not use it. Do not infer it from OpenAI, WebLLM, Transformers.js or Ollama.
-# Everything beyond chat() is optional. Roles and result shapes come from the player's extension; without it the website hub answers chat() only.
-# Status: open alpha. SDK 3.5.0, extension 0.3.5.
+
+> Rules and complete API for building an app or game that uses private, on-device AI through bringYourOwnBrain (BYOB).
+> A person may simply say: "Build me a bringyourownbrain.org app that ...". Read this file first, then the developer guide.
+
+- [Developer guide](https://bringyourownbrain.org/documentation.html): the source of truth. It has the Starter Block to copy, full examples and tips T1-T10. This file is its condensed form.
+- [Known issues](https://bringyourownbrain.org/known-issues.html): what does not work yet
+- [Native Companion guide](https://bringyourownbrain.org/native-setup.html): optional, for larger models and images
+
+If a method, option, role or RESULT FIELD is not documented here or in the guide, do not use it. Do not infer it from OpenAI, WebLLM, Transformers.js or Ollama.
+Everything beyond chat() is optional. Roles and result shapes come from the player's extension; without it the website hub answers chat() only.
+Status: open alpha. SDK 3.5.0, extension 0.3.5.
 
 ## Hard rules
 1. Use ONLY the API below. Never invent methods/options (no stream(), complete(), isReady(), on(), off(), disconnect(), abort(), stop(), setModel(), listModels(),
    generateImage(), tts(), speak(), transcribe(), getRoles(), options.stream/stop/signal/system, image parts in chat() messages).
    chat() resolves to a STRING, not an object. Read run() results ONLY through the documented fields (table below).
 2. Load the SDK with these TWO plain classic scripts, in this order (the extension's copy first, so the app also works offline):
-   <script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js"></script>
-   <script src="https://bringyourownbrain.org/byob-web-sdk-v2.js"></script>
+   <script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js"></script>
+   <script src="https://bringyourownbrain.org/byob-web-sdk-v3.5.js"></script>
    Without the extension the first line fails harmlessly (one console error is expected); the second is skipped when the first loaded.
-   (The file name never changes: it always serves the current release, 3.5.0. Pinned name: byob-web-sdk-v3.5.js.)
    No async/defer/type=module. Never copy, bundle, inline, proxy, patch or re-host it.
 3. Copy the Starter Block from the guide verbatim. Do not modify it when asked to change anything else.
 4. mount() is ASYNC. Call it once. Await it before connect()/open() or reading brain.iframe/brain.mode (a second mount creates a second iframe).

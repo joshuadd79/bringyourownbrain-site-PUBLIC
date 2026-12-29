@@ -209,9 +209,9 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
   <h2>Add it to a page</h2>
   <p class="sub">Load the script, mount the connect button, ask for a reply. The text streams in as it is written.</p>
 <pre>&lt;!-- the extension's copy: works offline --&gt;
-&lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
+&lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js"&gt;&lt;/script&gt;
 &lt;!-- the official URL: used when the one above did not load --&gt;
-&lt;script src="https://bringyourownbrain.org/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
+&lt;script src="https://bringyourownbrain.org/byob-web-sdk-v3.5.js"&gt;&lt;/script&gt;
 &lt;div id="ai-connector"&gt;&lt;/div&gt;
 &lt;script&gt;
   const brain = new BringYourOwnBrainWeb({
@@ -226,7 +226,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
                       { onChunk: (text) =&gt; console.log(text) });
   }
 &lt;/script&gt;</pre>
-  <p class="note">For a real app, copy the <a href="documentation.html#setup">Starter Block</a> from the documentation. It also handles the cases where local AI is missing, refused or unreachable. The SDK&rsquo;s file name never changes: that address always serves the current release.</p>
+  <p class="note">For a real app, copy the <a href="documentation.html#setup">Starter Block</a> from the documentation. It also handles the cases where local AI is missing, refused or unreachable.</p>
 </section>
 
 <section id="features">
