@@ -52,8 +52,8 @@ footer a{margin:0 .6rem}
 
 <header class="hero">
   <div class="brand">bringYour<span>OwnBrain</span> <small style="color:var(--muted);font-weight:400;font-size:.8rem">SDK v3.5</small></div>
-  <h1>Local AI for web games.<br><em>One small protocol.</em></h1>
-  <p class="lead">Let any web page talk to an AI model running on the player&rsquo;s own device. No API keys, no per-token bills, and nothing leaves the player&rsquo;s machine.</p>
+  <h1>Local AI for the entire web.<br><em>One small protocol.</em></h1>
+  <p class="lead">Let any web page talk to an AI model running on your own device. No API keys, no cloud bills, and nothing leaves your machine.</p>
   <div class="btns">
     <a class="btn primary" href="documentation.html" target="_blank" rel="noopener">Read the documentation &#8599;</a>
     <a class="btn" href="llms.txt">llms.txt for AI assistants</a>
