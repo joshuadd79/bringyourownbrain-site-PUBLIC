@@ -3,9 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>bringYourOwnBrain: local AI for web games, one small protocol</title>
-<meta name="description" content="bringYourOwnBrain lets any web page talk to an AI model running on the player's own device. No API keys, no per-token bills. One small postMessage protocol, optional native speed, one-line support for existing OpenAI, Anthropic, Gemini and Ollama code, and a local API server for agents.">
+<title>bringYourOwnBrain: local AI SDK and protocol for the web</title>
+<meta name="description" content="Let any web page use an AI model on the visitor's own device. No API keys, no per-token bills. An open protocol and a free Apache-2.0 SDK.">
+<link rel="canonical" href="https://bringyourownbrain.org/">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="theme-color" content="#0f1115">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bringYourOwnBrain">
+<meta property="og:title" content="Local AI for the entire web. One small protocol.">
+<meta property="og:description" content="Let any web page use an AI model on the visitor's own device. No API keys, no per-token bills. An open protocol and a free Apache-2.0 SDK.">
+<meta property="og:url" content="https://bringyourownbrain.org/">
+<meta property="og:image" content="https://bringyourownbrain.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="bringYourOwnBrain: local AI for the entire web, one small protocol">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://bringyourownbrain.org/#website",
+      "url": "https://bringyourownbrain.org/",
+      "name": "bringYourOwnBrain",
+      "alternateName": "BYOB",
+      "inLanguage": "en",
+      "description": "Let any web page use an AI model on the visitor's own device. No API keys, no per-token bills. An open protocol and a free Apache-2.0 SDK."
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "bringYourOwnBrain Web SDK",
+      "url": "https://bringyourownbrain.org/",
+      "version": "3.5.0",
+      "programmingLanguage": "JavaScript",
+      "runtimePlatform": "Web browser",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isPartOf": { "@id": "https://bringyourownbrain.org/#website" }
+    }
+  ]
+}
+</script>
 <style>
 :root{--bg:#0f1115;--surface:#1a1d24;--text:#e2e8f0;--muted:#94a3b8;--primary:#00ffcc;--accent:#ff00aa;--border:#334155;--code:#0b0c10;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,7 +61,7 @@ h1 em{font-style:normal;color:var(--primary)}
 .btn{display:inline-block;padding:.8rem 1.4rem;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--surface)}
 .btn.primary{background:var(--primary);color:#04130d;border-color:var(--primary)}
 .btn:hover{filter:brightness(1.15)}
-section{padding:2.5rem 0}
+section{padding:2.5rem 0;scroll-margin-top:1rem}
 h2{font-size:1.7rem;color:#fff;margin-bottom:.5rem}
 .sub{color:var(--muted);margin-bottom:1.5rem;max-width:44rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
@@ -37,7 +77,7 @@ h2{font-size:1.7rem;color:#fff;margin-bottom:.5rem}
 @media(max-width:640px){.arrow{display:none}}
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--muted)}
-th{color:#fff}td:first-child{font-family:var(--mono);color:var(--primary);white-space:nowrap;font-size:.85rem}
+th{color:#fff}.msgs td:first-child{font-family:var(--mono);color:var(--primary);font-size:.85rem;white-space:nowrap}.msgs th{white-space:nowrap}.msgs td:last-child{width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
 pre{background:var(--code);border:1px solid var(--border);border-radius:12px;padding:1.1rem;overflow-x:auto;font:.85rem/1.55 var(--mono);color:#6ee7b7}
@@ -45,90 +85,94 @@ pre{background:var(--code);border:1px solid var(--border);border-radius:12px;pad
 .callout h2{font-size:1.3rem;color:var(--accent)}
 footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center}
 footer a{margin:0 .6rem}
+.callout em{overflow-wrap:anywhere}
+.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.jump{display:flex;gap:.4rem 1.2rem;justify-content:center;flex-wrap:wrap;margin-top:1.8rem;font-size:.95rem}
+.note{color:var(--muted);margin-top:1rem;max-width:44rem}
+.note strong,.sub strong,.card strong{color:var(--text)}
+.rows td:first-child{color:#fff;font-weight:600}
+.two>*,.grid>*{min-width:0}
+@media(max-width:640px){
+  .rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rows,.rows tbody,.rows tr,.rows td{display:block}
+  .rows tr{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.7rem .9rem;margin-bottom:.8rem}
+  .rows td{border:0;padding:.25rem 0}
+  .rows td[data-l]::before{content:attr(data-l) ": ";color:var(--text);font-weight:600}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header class="hero">
-  <div class="brand">bringYour<span>OwnBrain</span> <small style="color:var(--muted);font-weight:400;font-size:.8rem">SDK v3.5</small></div>
+  <div class="brand">bringYour<span>OwnBrain</span>&trade; <small style="color:var(--muted);font-weight:400;font-size:.8rem">SDK v3.5 alpha</small></div>
   <h1>Local AI for the entire web.<br><em>One small protocol.</em></h1>
-  <p class="lead">Let any web page talk to an AI model running on your own device. No API keys, no cloud bills, and nothing leaves your machine.</p>
+  <p class="lead">An SDK and an open protocol that let any web page use an AI model on the visitor&rsquo;s own device. No API keys, no per-token bills, and the person using it stays in control.</p>
   <div class="btns">
-    <a class="btn primary" href="documentation.html" target="_blank" rel="noopener">Read the documentation &#8599;</a>
-    <a class="btn" href="llms.txt">llms.txt for AI assistants</a>
+    <a class="btn primary" href="#start">Add it to a page</a>
+    <a class="btn" href="documentation.html">Read the documentation</a>
+    <a class="btn" href="https://freeartificialintelligence.org/marketplace">Browse apps</a>
   </div>
+  <nav class="jump" aria-label="On this page">
+    <a href="#why">Why</a><a href="#cloud-and-local">Cloud and local</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#protocol">Protocol</a><a href="#anti-patterns">Anti-patterns</a><a href="#status">What&rsquo;s tested</a>
+  </nav>
 </header>
 
-<section>
+<main>
+<section id="why">
   <h2>Why this needs to exist</h2>
-  <p class="sub">Putting an AI character in a web game sounds easy until you ship it. Four problems keep coming back.</p>
-  <div class="grid">
-    <div class="card"><h3>Cloud AI bills the developer</h3><p>Every line an NPC speaks costs tokens. A free game with a lot of players becomes a bill nobody planned for.</p></div>
-    <div class="card"><h3>Keys and privacy</h3><p>An API key in browser code leaks, and the player&rsquo;s conversation travels to someone else&rsquo;s server.</p></div>
-    <div class="card"><h3>Local models are unpredictable</h3><p>A phone CPU and a gaming GPU behave very differently. A game that waits for the AI freezes on the slow one.</p></div>
-    <div class="card"><h3>Everyone reinvents the glue</h3><p>Each game ships its own huge model and its own half-working integration. AI assistants asked to help guess at it and get it wrong.</p></div>
+  <p class="sub">Adding AI to a web page sounds easy until people use it. The same four problems keep coming back.</p>
+  <div class="grid four">
+    <div class="card"><h3>Somebody gets the bill</h3><p>In the cloud, every reply costs money. A free app that becomes popular can become a bill its developer never planned for.</p></div>
+    <div class="card"><h3>Keys leak and prompts travel</h3><p>An API key in a web page can be copied by anyone who opens it. The visitor&rsquo;s words go to a company they may never have heard of.</p></div>
+    <div class="card"><h3>Every device is different</h3><p>A phone and a gaming PC run the same model at very different speeds. An app that waits for the AI freezes on the slow one.</p></div>
+    <div class="card"><h3>Everyone rebuilds the same plumbing</h3><p>Without a shared standard, each app downloads its own model and invents its own way to talk to it.</p></div>
   </div>
 </section>
 
-<section>
-  <h2>The idea</h2>
-  <p class="sub">The model never runs inside the game page. A small cross-origin iframe, the <strong>hub</strong>, owns the connection, and the game and hub exchange a handful of <code>postMessage</code> messages.</p>
-  <div class="flow" aria-label="Architecture">
-    <div class="node"><b>Game page</b><small>your code</small></div><div class="arrow">&rarr;</div>
-    <div class="node"><b>SDK</b><small>one script tag</small></div><div class="arrow">&rarr;</div>
-    <div class="node hub"><b>Hub (iframe)</b><small>website or browser extension</small></div><div class="arrow">&rarr;</div>
-    <div class="node"><b>Engine</b><small>the model, on the player&rsquo;s device: browser (WebGPU/CPU) or optional native (llama.cpp)</small></div>
-  </div>
+<section id="cloud-and-local">
+  <h2>Cloud AI is here to stay. It shouldn&rsquo;t be the only choice.</h2>
+  <p class="sub">Data centers will probably always be needed for the largest models and the hardest problems. But a lot of what people ask of AI is small: a title, a summary, a line of game dialogue. Without an easy alternative, all of it goes to a data center anyway. A local option, for small tasks and production features alike, lets people choose who pays for the AI and who controls it.</p>
+  <table class="rows" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"></th><th role="columnheader" scope="col">AI in a data center</th><th role="columnheader" scope="col">AI on your own device</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td role="cell">Who pays</td><td role="cell" data-l="AI in a data center">The developer or the subscriber, at the provider&rsquo;s price</td><td role="cell" data-l="AI on your own device">The person using it, with a device they already own. No per-token bill</td></tr>
+      <tr role="row"><td role="cell">Who decides</td><td role="cell" data-l="AI in a data center">The provider sets the prices, limits and rules, and can change them</td><td role="cell" data-l="AI on your own device">The user picks the model and chooses which sites may use it</td></tr>
+      <tr role="row"><td role="cell">Where prompts go</td><td role="cell" data-l="AI in a data center">To the provider&rsquo;s servers</td><td role="cell" data-l="AI on your own device">To the model on the device. The SDK sends them nowhere else</td></tr>
+      <tr role="row"><td role="cell">Without internet</td><td role="cell" data-l="AI in a data center">Stops</td><td role="cell" data-l="AI on your own device">Keeps working with the extension, once a model is downloaded</td></tr>
+      <tr role="row"><td role="cell">Best at</td><td role="cell" data-l="AI in a data center">The largest models and the hardest problems</td><td role="cell" data-l="AI on your own device">Small everyday tasks, and production features a smaller model does well</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Where the real savings are.</strong> When a request would have gone to a data center and a device answers it instead, that is one request no data center has to serve. Each one is small, so the goal is to make the local choice easy enough that people really take it. The device still uses its own electricity, so what we claim is fewer data center requests, not free energy.</p>
 </section>
 
-<section>
-  <h2>Why a protocol, not just a library</h2>
-  <div class="grid">
-    <div class="card fix"><h3>Isolation and consent</h3><p>The hub lives on its own origin, and the player approves each site. Your page never touches the model.</p></div>
-    <div class="card fix"><h3>One model, many games</h3><p>With the extension, one download is shared by every game and works offline. Without it, the website hub speaks the same messages.</p></div>
-    <div class="card fix"><h3>Same code either way</h3><p>The SDK picks the extension or the website hub. Your game cannot tell which, and does not need to.</p></div>
-    <div class="card fix"><h3>Built for slow hardware</h3><p>One generation at a time, three priorities, cancel at any moment, and every request ends with exactly one final event. Games stay responsive.</p></div>
-    <div class="card fix"><h3>Open and small</h3><p>A client or a hub can be built from the spec alone. The SDK and extension are Apache-2.0.</p></div>
-    <div class="card fix"><h3>Private by design</h3><p>Conversations are not stored. Only local counters are kept so players can see what ran on their own device.</p></div>
+<section id="how">
+  <h2>How it works</h2>
+  <p class="sub">The model never runs inside your page. A small iframe on its own origin, the <strong>hub</strong>, sits between them. Your page and the hub exchange a few <code>postMessage</code> messages, and the user decides whether your site may connect.</p>
+  <div class="flow" role="img" aria-label="Your page talks to the SDK, the SDK talks to the hub, and the hub talks to the engine on the user's device">
+    <div class="node"><b>Your page</b><small>any website or app</small></div><div class="arrow">&rarr;</div>
+    <div class="node"><b>SDK</b><small>two script tags</small></div><div class="arrow">&rarr;</div>
+    <div class="node hub"><b>Hub</b><small>website or extension</small></div><div class="arrow">&rarr;</div>
+    <div class="node"><b>Engine</b><small>the model, on the user&rsquo;s device</small></div>
   </div>
+  <p class="sub">There are three ways to run the model. Your code stays the same: the SDK uses the extension when it is there and the website hub when it isn&rsquo;t.</p>
+  <table class="rows" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"></th><th role="columnheader" scope="col">What it adds</th><th role="columnheader" scope="col">Where it stands</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td role="cell">Website hub</td><td role="cell" data-l="What it adds">Text chat with nothing to install. The model runs in the browser, on the GPU (WebGPU) or the CPU</td><td role="cell" data-l="Where it stands">Alpha. Needs the internet to load</td></tr>
+      <tr role="row"><td role="cell">Free Artificial Intelligence&trade; extension</td><td role="cell" data-l="What it adds">One model download shared by every app, offline use, and more than text: vision, embeddings, speech to text, text to speech and music</td><td role="cell" data-l="Where it stands">Alpha, for Chrome, Edge and Brave on a computer. In testing before v3.5 goes to the Chrome Web Store</td></tr>
+      <tr role="row"><td role="cell">Native Companion (optional)</td><td role="cell" data-l="What it adds">Models too big for a browser (llama.cpp), image generation, and a local API server for programs and agents</td><td role="cell" data-l="Where it stands">Early alpha. For now you <a href="native-setup.html">build it from source</a></td></tr>
+    </tbody>
+  </table>
 </section>
 
-<section>
-  <h2>What v3 adds (everything is optional)</h2>
-  <p class="sub">v3.5 is a drop-in superset of v2. Every v2 call, option and the Starter Block work unchanged. Without the extension, or without any of the new options, nothing behaves differently.</p>
-  <div class="grid">
-    <div class="card fix"><h3>Two engines, one router</h3><p>The browser engine (WebGPU, ONNX, WASM) is always the default and the fallback. Players can add an optional native companion running llama.cpp for bigger models, with a prompt cache. If it is missing, the browser engine answers silently.</p></div>
-    <div class="card fix"><h3>Ask by role</h3><p>Ask for a kind of model (<code>text-generation</code>, <code>vision</code>, <code>embeddings</code>, speech-to-text, text-to-speech, and since v3.5 <code>image-generation</code> and <code>music</code>) or a minimum context size. <code>getCapabilities()</code> shows every role in one call, <code>declareNeeds()</code> tells the player what you would like, and a missing model shows a small non-blocking banner. Players can let the extension install a curated default by itself.</p></div>
-    <div class="card fix"><h3>Images, voice and music (v3.5)</h3><p>One idea in, a short clip out: a text model writes the brief, an image model paints the frame (Native Companion + stable-diffusion.cpp), a voice reads the line. Every stage has a local fallback. The guide walks through it step by step.</p></div>
-    <div class="card fix"><h3>patchFetch: old code, new life</h3><p>One line makes existing OpenAI, Grok, Groq, Mistral, Anthropic, Gemini, OpenAI Responses and Ollama code run on the player&rsquo;s local model, including OpenAI image generation (v3.5). No key is read or sent, and nothing silently falls back to the cloud.</p></div>
-    <div class="card fix"><h3>Tools and thinking models</h3><p>Opt-in tool calling (<code>tools: 'emulate'</code>) answers in each provider&rsquo;s own format, best effort. Reasoning from thinking models stays out of the answer text. JSON mode is best effort, and the player&rsquo;s own limits always apply.</p></div>
-    <div class="card fix"><h3>A local API server for agents</h3><p>Node, Python and CLI apps, and agents such as OpenClaw, can use the player&rsquo;s native model over HTTP on <code>127.0.0.1</code>: OpenAI, Anthropic, Responses and Ollama formats on one port, behind a token, plus <code>/v1/images/generations</code> (v3.5).</p></div>
-    <div class="card fix"><h3>Found by players</h3><p>The extension&rsquo;s Apps &amp; Games tab and the <a href="https://freeartificialintelligence.org/marketplace" target="_blank" rel="noopener">web directory</a> help players find games that use their local AI. List yours by adding the GitHub topic <code>byob-app</code> or <code>byob-game</code>: players&rsquo; ratings do the rest. Popular models, news and community videos come from one curated feed.</p></div>
-  </div>
-</section>
-
-<section>
-  <h2>The whole protocol at a glance</h2>
-  <p class="sub">Seven message types, unchanged since v2. The documentation has every field, the rules, and a minimal client you can copy.</p>
-  <div class="two">
-    <table><tr><th>Game &rarr; hub</th><th></th></tr>
-      <tr><td>BYOB_HELLO</td><td>Are you there? Repeated until the hub answers.</td></tr>
-      <tr><td>BYOB_OPEN</td><td>Start the connect flow.</td></tr>
-      <tr><td>BYOB_CHAT</td><td>Generate a reply (messages and options).</td></tr>
-      <tr><td>BYOB_CANCEL</td><td>Stop that request.</td></tr></table>
-    <table><tr><th>Hub &rarr; game</th><th></th></tr>
-      <tr><td>BYOB_STATE</td><td>idle, ready, error or denied.</td></tr>
-      <tr><td>BYOB_UI</td><td>Expand or collapse the connect box (v3.1 adds a small banner layout).</td></tr>
-      <tr><td>BYOB_STREAM_EVENT</td><td>CHUNK, then exactly one of DONE, ERROR or CANCELLED.</td></tr></table>
-  </div>
-</section>
-
-<section>
-  <h2>Try it in three steps</h2>
-  <p class="sub">Load the script, mount the connect button, ask for a reply. Text streams in as it is generated. The same script URL always serves the current release, so existing pages upgrade without edits.</p>
-<pre>&lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js"&gt;&lt;/script&gt;   &lt;!-- the extension's copy: works offline --&gt;
-&lt;script src="https://bringyourownbrain.org/byob-web-sdk-v2.js"&gt;&lt;/script&gt;   &lt;!-- the official URL: used when line 1 did not load --&gt;
+<section id="start">
+  <h2>Add it to a page</h2>
+  <p class="sub">Load the script, mount the connect button, ask for a reply. The text streams in as it is written.</p>
+<pre>&lt;!-- the extension's copy: works offline --&gt;
+&lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
+&lt;!-- the official URL: used when the one above did not load --&gt;
+&lt;script src="https://bringyourownbrain.org/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
 &lt;div id="ai-connector"&gt;&lt;/div&gt;
 &lt;script&gt;
   const brain = new BringYourOwnBrainWeb({
@@ -143,22 +187,89 @@ footer a{margin:0 .6rem}
                       { onChunk: (text) =&gt; console.log(text) });
   }
 &lt;/script&gt;</pre>
+  <p class="note">For a real app, copy the <a href="documentation.html#setup">Starter Block</a> from the documentation. It also handles the cases where the AI is missing, refused or unreachable.</p>
 </section>
 
-<section>
-  <div class="callout">
-    <h2>Building with an AI assistant?</h2>
-    <p class="sub" style="margin-bottom:1rem">Give it <a href="llms.txt">llms.txt</a> first. It lists the complete v3.5 API, the exact shape of every result, and the mistakes assistants most often make, so they stop inventing methods or guessing result fields. Then point it at the full documentation; its last sections are a worked example, a ready prompt and <strong>Patterns &amp; Tips (T1&ndash;T10)</strong>: tested answers for priorities, timeouts, JSON and context size. Or simply ask: <em>&ldquo;Build me a BYOB app (https://bringyourownbrain.org/documentation.html) that &hellip;&rdquo;</em></p>
-    <div class="btns" style="justify-content:flex-start">
-      <a class="btn" href="llms.txt">Open llms.txt</a>
-      <a class="btn primary" href="documentation.html" target="_blank" rel="noopener">Full documentation &#8599;</a>
-    </div>
+<section id="features">
+  <h2>What the SDK gives you</h2>
+  <p class="sub">Everything beyond chat is optional. Code written for v2 is designed to keep working unchanged.</p>
+  <div class="grid">
+    <div class="card fix"><h3>Bring existing AI code</h3><p><code>patchFetch</code>&trade; answers calls made for OpenAI, Anthropic, Gemini, Ollama and similar APIs with the local model. It reads no API key and, by default, never falls back to the cloud.</p></div>
+    <div class="card fix"><h3>Ask by role, not by model</h3><p>Ask for text, vision, speech, images or music. <code>getCapabilities()</code> tells your app what this user has, so it can adapt.</p></div>
+    <div class="card fix"><h3>Made for slow hardware</h3><p>Three priorities, streaming, and cancel at any time. Every request ends with one clear result: done, error or cancelled.</p></div>
+    <div class="card fix"><h3>Tools and JSON</h3><p>Tool calling and JSON output, both best effort. Small models miss sometimes, so check the answer and keep a fallback.</p></div>
+    <div class="card fix"><h3>Programs and agents too</h3><p>The Native Companion can serve the local model on <code>127.0.0.1</code>, behind a token, in OpenAI, Anthropic and Ollama formats.</p></div>
+    <div class="card fix"><h3>Private by design</h3><p>Conversations are not stored by the hub. The app you are using still sees what you type into it, so use apps you trust.</p></div>
   </div>
 </section>
 
+<section id="protocol">
+  <h2>The whole protocol at a glance</h2>
+  <p class="sub">Seven message types, unchanged since v2. The <a href="documentation.html#protocol">specification</a> has every field and rule, and is enough to build your own client.</p>
+  <div class="two">
+    <table class="msgs"><tr><th>Page &rarr; hub</th><th></th></tr>
+      <tr><td>BYOB_HELLO</td><td>Are you there? Repeated until the hub answers.</td></tr>
+      <tr><td>BYOB_OPEN</td><td>Start the connect flow.</td></tr>
+      <tr><td>BYOB_CHAT</td><td>Generate a reply (messages and options).</td></tr>
+      <tr><td>BYOB_CANCEL</td><td>Stop that request.</td></tr></table>
+    <table class="msgs"><tr><th>Hub &rarr; page</th><th></th></tr>
+      <tr><td>BYOB_STATE</td><td>idle, ready, error or denied.</td></tr>
+      <tr><td>BYOB_UI</td><td>Expand or collapse the connect box (v3.1 adds a small banner layout).</td></tr>
+      <tr><td>BYOB_STREAM_EVENT</td><td>CHUNK, then exactly one of DONE, ERROR or CANCELLED.</td></tr></table>
+  </div>
+</section>
+
+<section id="apps">
+  <h2>Apps that use it</h2>
+  <p class="sub">The <a href="https://freeartificialintelligence.org/marketplace">Free AI marketplace</a> lists apps and games that run on your own AI. New ones start as untested, and the people who try them do the rating.</p>
+  <p class="sub"><strong>List yours:</strong> put it in a public GitHub repository with an open-source license and add the topic <code>byob-app</code>, <code>byob-game</code> or <code>byob-ai</code>. Nobody has to approve it.</p>
+</section>
+
+<section id="anti-patterns">
+  <h2>Anti-patterns we ran into</h2>
+  <p class="sub">These come from building and testing real apps. Several look fine on a fast computer and only break on someone else&rsquo;s.</p>
+  <table class="rows" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Don&rsquo;t</th><th role="columnheader" scope="col">What happens</th><th role="columnheader" scope="col">Do this instead</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td role="cell">Make people wait for the AI</td><td role="cell" data-l="What happens">Buttons lock and the app freezes on slower devices</td><td role="cell" data-l="Do this instead">Respond right away and let the AI&rsquo;s text arrive after. Always have a version without AI</td></tr>
+      <tr role="row"><td role="cell">Put an API key in the page</td><td role="cell" data-l="What happens">Anyone can copy it and spend your money</td><td role="cell" data-l="Do this instead">Use the local model. It needs no key</td></tr>
+      <tr role="row"><td role="cell">Fall back to the cloud quietly</td><td role="cell" data-l="What happens">People think it is private when it isn&rsquo;t</td><td role="cell" data-l="Do this instead">Say it clearly, or show a scripted answer</td></tr>
+      <tr role="row"><td role="cell">Copy or re-host the SDK</td><td role="cell" data-l="What happens">It looks for the hub in the wrong place and misses fixes</td><td role="cell" data-l="Do this instead">Use the two official script tags</td></tr>
+      <tr role="row"><td role="cell">Reload the SDK or clear its box when something fails</td><td role="cell" data-l="What happens">Duplicate connect buttons and mixed-up replies</td><td role="cell" data-l="Do this instead">Mount once and show a plain status message</td></tr>
+      <tr role="row"><td role="cell">Send several requests at once</td><td role="cell" data-l="What happens">They run one at a time, and the oldest waiting one can be dropped</td><td role="cell" data-l="Do this instead">Keep one going, and cancel it when it is no longer needed</td></tr>
+      <tr role="row"><td role="cell">Write long prompts for small models</td><td role="cell" data-l="What happens">A long silence before the first word on a CPU</td><td role="cell" data-l="Do this instead">Aim for about 100 tokens and one short example</td></tr>
+      <tr role="row"><td role="cell">Insert the AI&rsquo;s text as HTML</td><td role="cell" data-l="What happens">A reply can inject code into your page</td><td role="cell" data-l="Do this instead">Use <code>textContent</code></td></tr>
+      <tr role="row"><td role="cell">Let a coding assistant guess the API</td><td role="cell" data-l="What happens">It invents methods that don&rsquo;t exist</td><td role="cell" data-l="Do this instead">Give it <a href="llms.txt">llms.txt</a> first</td></tr>
+      <tr role="row"><td role="cell">Say it works because a mock test passed</td><td role="cell" data-l="What happens">It can still fail with a real model</td><td role="cell" data-l="Do this instead">Test with a real connected model, and say what you didn&rsquo;t test</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The <a href="documentation.html#antipatterns">full list</a> is in the documentation.</p>
+</section>
+
+<section id="status">
+  <h2>What&rsquo;s tested, and what isn&rsquo;t yet</h2>
+  <p class="sub">This is an alpha, so here is where it stands. Details are in the <a href="documentation.html#verified">documentation</a> and <a href="known-issues.html">known issues</a>.</p>
+  <div class="grid">
+    <div class="card"><h3>On real hardware</h3><p>Chat on CPU and GPU, offline chat after the first download, the website hub on a phone, and a game connected to local AI. So far that is only the author&rsquo;s own devices.</p></div>
+    <div class="card"><h3>In automated tests only</h3><p><code>patchFetch</code>, tool calling, role selection, image generation and the local API server, all tested against stand-ins rather than real models.</p></div>
+    <div class="card"><h3>Not confirmed yet</h3><p>Real models in the Native Companion, music, vision, agents, and the official OpenAI, Anthropic and Gemini SDKs.</p></div>
+  </div>
+</section>
+
+<section id="ai-assistants">
+  <div class="callout">
+    <h2>Building with an AI assistant?</h2>
+    <p class="sub" style="margin-bottom:1rem">Give it <a href="llms.txt">llms.txt</a> first. It has the complete v3.5 API, the exact shape of every result, and the mistakes assistants make most. Then ask: <em>&ldquo;Build me a BYOB app (https://bringyourownbrain.org/documentation.html) that &hellip;&rdquo;</em></p>
+    <div class="btns" style="justify-content:flex-start">
+      <a class="btn primary" href="llms.txt">Open llms.txt</a>
+      <a class="btn" href="documentation.html#with-ai">Guide for AI-built apps</a>
+    </div>
+  </div>
+</section>
+</main>
 
 <footer>
-  <a href="documentation.html" target="_blank" rel="noopener">Documentation</a>
+  <a href="documentation.html">Documentation</a>
   <a href="llms.txt">llms.txt</a>
   <a href="native-setup.html">Native Companion guide</a>
   <a href="known-issues.html">Known issues</a>
