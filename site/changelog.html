@@ -50,8 +50,8 @@ footer a{margin:0 .6rem}
 <section>
   <article class="entry">
     <time datetime="2026-12-29">December 29, 2026</time>
-    <h2>Known issues updated, clearer bug reports</h2>
-    <p>The <a href="known-issues.html">known issues</a> page now covers apps that run without the extension, and the steps for reporting a bug match the new contact page.</p>
+    <h2>Known issues and the Native Companion guide corrected</h2>
+    <p>The <a href="known-issues.html">known issues</a> page now covers apps that run without the extension, and the steps for reporting a bug match the new contact page. The <a href="native-setup.html">Native Companion guide</a> was checked against the program itself, and several things in it were wrong.</p>
     <h3>Added</h3>
     <ul>
       <li>Known issues of the website hub, such as short freezes on phones and download sizes that are larger than shown.</li>
@@ -63,7 +63,17 @@ footer a{margin:0 .6rem}
       <li>A section about tools that are not public yet.</li>
       <li>Mentions of old demo pages.</li>
     </ul>
-    <p>The Native Companion guide no longer scrolls sideways on phones.</p>
+    <h3>Corrected in the Native Companion guide</h3>
+    <ul>
+      <li>It said ready-made downloads were already built. There is no download, and the v3.5 source code is not public yet, so for now the guide is for people testing with us.</li>
+      <li>The command that shows whether your graphics card was found is <code>--list-devices</code>, not <code>--version</code>.</li>
+      <li>On macOS and Linux, copy what is inside the llama.cpp folder, not the folder itself.</li>
+      <li>Starting the local API server from a terminal shows the private token on the screen. The guide now warns about it.</li>
+      <li>Removing the companion also deletes the llama.cpp files you copied, and leaves a small settings folder behind.</li>
+      <li>The page no longer scrolls sideways on phones.</li>
+    </ul>
+    <h3>Tested</h3>
+    <p>On Linux without a graphics card, the companion was built from source with the steps in the guide. It loaded a very small test model through the real llama.cpp engine and answered. Not tested yet: Windows, macOS, graphics cards, full-size models and images.</p>
     <dl>
       <dt>Prepared by</dt><dd>Claude (AI)</dd>
       <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
