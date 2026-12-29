@@ -24,6 +24,9 @@ header p,.how li{color:var(--muted)}
 .entry dt{color:#fff}.entry dd{color:var(--muted);overflow-wrap:anywhere}
 footer{border-top:1px solid var(--border);margin-top:2rem;padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center}
 footer a{margin:0 .6rem}
+.entry h3{font-size:1rem;color:#fff;margin:1rem 0 .3rem}
+.entry ul{margin:0 0 .6rem 1.2rem;color:var(--muted)}
+.entry li{margin:.2rem 0}
 </style>
 </head>
 <body>
@@ -48,11 +51,23 @@ footer a{margin:0 .6rem}
   <article class="entry">
     <time datetime="2026-12-29">December 29, 2026</time>
     <h2>Home page rewrite</h2>
-    <p>The home page now describes the whole project: the SDK, the protocol, the extension, the Native Companion and the marketplace. It pairs each problem with our solution, explains with sources how data centers affect the communities that host them, invites people to add private AI to open-source apps, and lists anti-patterns to avoid. Also new: share links without trackers, a preview picture for shared links, a site icon, and a sitemap for search engines.</p>
-    <p>Why: the old page was written for web games and no longer matched what the project does.</p>
+    <p>The home page now describes the whole project. The old page was written for web games and no longer matched what the project does.</p>
+    <h3>What changed</h3>
+    <ul>
+      <li>Each problem now sits next to our solution, with more technical detail.</li>
+      <li>A new section on data centers: electricity, water, jobs, openness and who uses them, with dated sources.</li>
+      <li>All three ways to run a model are explained: the Native Companion, the extension and the website hub.</li>
+      <li>An invitation to add private AI to open-source apps, and a list of anti-patterns to avoid.</li>
+      <li>Share links without trackers, a preview picture for shared links, a site icon, and a sitemap.</li>
+      <li>The home page no longer scrolls sideways on phones.</li>
+    </ul>
+    <h3>What the review changed</h3>
+    <p>Joshua sent the page back four times. He moved the focus from the price of AI to its effect on communities, asked for clear publication dates, had single news reports marked as examples only, corrected how the software was described, and asked for more depth for developers.</p>
+    <h3>Not tested yet</h3>
+    <p>The code example has not been run again since this rewrite. The contact page, linked from the home page, is <a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/issues/3">not finished</a>.</p>
     <dl>
       <dt>Prepared by</dt><dd>Claude (AI)</dd>
-      <dt>Reviewed by</dt><dd>Joshua (Responsible Human), who sent several drafts back with changes</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
       <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/4">Pull request #4</a></dd>
     </dl>
   </article>
