@@ -32,6 +32,9 @@ th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--border);
 th{color:#fff}
 footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center}
 footer a{margin:0 .6rem}
+code,td,a{overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}
+@media(max-width:640px){table{display:block;overflow-x:auto}td,th{min-width:7.5rem}}
 </style>
 </head>
 <body>
@@ -42,7 +45,7 @@ footer a{margin:0 .6rem}
   <h1>Native Companion guide <small style="color:var(--warn);font-size:.55em;font-weight:600">alpha</small></h1>
   <p class="lead">The Native Companion is an optional program that lets the Free Artificial Intelligence&trade; extension run bigger GGUF models (14B&ndash;31B+) on your GPU through llama.cpp, generate images, and share your model with other programs through a local API. <strong>Most players don&rsquo;t need it:</strong> the extension&rsquo;s browser engine runs chat, speech, vision and the default models without it.</p>
   <div class="callout">
-    <p>Something wrong? In the extension press <strong>&#128030; Report a bug</strong>, copy the report and paste it on the bug report page. See also <a href="known-issues.html">known issues</a>.</p>
+    <p>Something wrong? In the extension press <strong>&#128030; Report a bug</strong>, copy the report and paste it into a GitHub issue or an email from the <a href="https://freeartificialintelligence.org/contact/">contact page</a>. See also <a href="known-issues.html">known issues</a>.</p>
     <p style="margin-top:.6rem"><strong>Status, honestly:</strong> the prebuilt downloads are built and pass automated checks (&#9881;&#65039;: install, libraries and detection, on machines without a GPU), but they are not published yet: they first have to run on real Windows, Mac and Linux computers (&#9888;&#65039;). Until then, build it from source (sections 3&ndash;5). Nothing is code-signed yet, so Windows and macOS will warn about an unknown developer. If you try it, please report what worked and what didn&rsquo;t, with your GPU and system: that is what the alpha is for.</p>
   </div>
   <ol class="toc">
