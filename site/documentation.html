@@ -144,13 +144,15 @@
         table { width:100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .95rem; }
         th, td { text-align:left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--border); color: var(--text-muted); }
         th { color:#fff; }
-        td:first-child { color: var(--danger); }
+        td:first-child { color: var(--text-main); }
+        #antipatterns td:first-child { color: var(--danger); }
         ul, ol { margin: 0 0 1.25rem 1.5rem; color: var(--text-muted); }
         li { margin-bottom: .4rem; }
         /* Responsive */
         .toc { display: none; }
         code, td, th { overflow-wrap: anywhere; }
-        pre code { overflow-wrap: normal; }
+        pre code, td:first-child, th { overflow-wrap: normal; }
+        em { overflow-wrap: anywhere; }
         [id] { scroll-margin-top: 1rem; }
         @media (max-width: 1024px) {
             .toc { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; margin-bottom: 1.5rem; }
