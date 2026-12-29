@@ -50,6 +50,31 @@ footer a{margin:0 .6rem}
 <section>
   <article class="entry">
     <time datetime="2026-12-29">December 29, 2026</time>
+    <h2>Hub, SDK and server files are now public</h2>
+    <p>The files that run local AI on web pages are now in the public repository, so anyone can read them and every future change to them is on record.</p>
+    <h3>Added to the repository</h3>
+    <ul>
+      <li>The website hub: <code>connect-v2.html</code> and its engine, <code>offscreen-v2.js</code>.</li>
+      <li>The SDK, under its three file names. All three are the same file.</li>
+      <li>The web server settings (<code>.htaccess</code>), <code>LICENSE.txt</code> and <code>TRADEMARKS.md</code>.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>The hub page and its engine now carry license lines. Their code is unchanged.</li>
+      <li>The server refuses more kinds of private files, such as logs, backups and archives, and no longer names the PHP version it runs.</li>
+    </ul>
+    <h3>Security check</h3>
+    <p>All files were searched for passwords, keys, server paths and personal data before they were published. The author&rsquo;s name in the license file is there on purpose.</p>
+    <h3>Not tested yet</h3>
+    <p>The new server settings were tested on a test server, not on the live host.</p>
+    <dl>
+      <dt>Prepared by</dt><dd>Claude (AI)</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
+      <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/7">Pull request #7</a></dd>
+    </dl>
+  </article>
+  <article class="entry">
+    <time datetime="2026-12-29">December 29, 2026</time>
     <h2>Developer guide checked against v3.5</h2>
     <p>The <a href="documentation.html">developer guide</a> was checked line by line against the v3.5 source code, and its code examples were run in a browser. Several facts were wrong and some parts were missing.</p>
     <h3>Corrected</h3>
