@@ -3,7 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BYOBrain Web SDK v3.5 - Developer Documentation</title>
+    <title>Developer guide: bringYourOwnBrain Web SDK v3.5</title>
+    <meta name="description" content="How to add private, on-device AI to any web page: the starter code, the protocol, the full API, tested examples and common mistakes.">
+    <link rel="canonical" href="https://bringyourownbrain.org/documentation.html">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 24x24">
+    <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+    <meta name="theme-color" content="#0f1115">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="bringYourOwnBrain">
+    <meta property="og:title" content="Developer guide: bringYourOwnBrain Web SDK v3.5">
+    <meta property="og:description" content="How to add private, on-device AI to any web page.">
+    <meta property="og:url" content="https://bringyourownbrain.org/documentation.html">
+    <meta property="og:image" content="https://bringyourownbrain.org/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
     <style>
         :root {
             --bg: #0f1115;
@@ -74,7 +86,7 @@
         }
         .sidebar-nav a:hover { background: var(--surface-hover); color: var(--primary); }
         
-        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -0.5px;}
+        .logo { font-size: 1.15rem; font-weight: 800; color: #fff; letter-spacing: -0.5px;}
         .logo span { color: var(--primary); }
 
         /* Code Blocks */
@@ -136,17 +148,30 @@
         ul, ol { margin: 0 0 1.25rem 1.5rem; color: var(--text-muted); }
         li { margin-bottom: .4rem; }
         /* Responsive */
+        .toc { display: none; }
+        code, td, th { overflow-wrap: anywhere; }
+        pre code { overflow-wrap: normal; }
+        [id] { scroll-margin-top: 1rem; }
         @media (max-width: 1024px) {
+            .toc { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; margin-bottom: 1.5rem; }
+            .toc summary { color: #fff; font-weight: 700; cursor: pointer; }
+            .toc ul { list-style: none; margin: .8rem 0 0; }
             .sidebar { display: none; }
-            .main-content { margin-left: 0; padding: 2rem; max-width: 100%; }
+            .main-content { margin-left: 0; padding: 2rem 1.25rem; max-width: 100%; min-width: 0; }
+        }
+        @media (max-width: 640px) {
+            h1 { font-size: 1.9rem; overflow-wrap: anywhere; }
+            table:has(th:nth-child(3)) { display: block; overflow-x: auto; }
+            table:has(th:nth-child(3)) td, table:has(th:nth-child(3)) th { min-width: 9.5rem; }
         }
     </style>
 </head>
 <body>
 
     <aside class="sidebar">
-        <div class="logo">BYO<span>Brain</span> SDK <span style="font-size:.8rem;font-weight:400;color:var(--text-muted)">v3.5</span></div>
+        <div class="logo">bringYour<span>OwnBrain</span>&trade; <span style="font-size:.8rem;font-weight:400;color:var(--text-muted)">v3.5</span></div>
         <ul class="sidebar-nav">
+            <li><a href="/">&larr; Docs home</a></li>
             <li><a href="#intro">Introduction</a></li>
             <li><a href="#ai-rules">For AI Assistants</a></li>
             <li><a href="#philosophy">The Golden Rules</a></li>
@@ -166,7 +191,7 @@
             <li><a href="#antipatterns">14. Anti-patterns</a></li>
             <li><a href="#testing">15. Testing</a></li>
             <li><a href="#api">16. API Reference</a></li>
-            <li><a href="#v31">17. What&rsquo;s New (v3.1&ndash;v3.5)</a></li>
+            <li><a href="#v31">17. More than Chat</a></li>
             <li><a href="#patchfetch">18. patchFetch</a></li>
             <li><a href="#server">19. Local API Server</a></li>
             <li><a href="#verified">20. Verified vs Not</a></li>
@@ -177,16 +202,49 @@
     </aside>
 
     <main class="main-content">
-        <section id="intro">
-            <h1>Building with BYOBrain</h1>
-            <p style="font-size: 1.25rem; color: #fff;">A guide to building resilient, non-blocking games powered by local AI.</p>
-            <p>Because Bring Your Own Brain (BYOB) runs on the <strong>player's local hardware</strong> (via browser extension or web fallback), inference speeds can vary wildly from high-end GPUs to integrated mobile chips. Designing for BYOB requires a shift in mindset: the game must never wait for the AI.</p>
-        <p>This guide covers the postMessage protocol, how the engine schedules requests, how to implement a client or hub, and the habits that keep a game responsive while a local model thinks.</p>
-            <p><strong>Versions:</strong> this guide documents <strong>SDK v3.5.0</strong> (browser extension 0.3.5). It is a drop-in superset of v2: every v2 method, option, alias (<code>ask</code>, <code>generate</code>, <code>prompt</code>), the seven-message protocol, the priority queue and the Starter Block behave exactly as before.</p>
+        <details class="toc">
+            <summary>Contents</summary>
             <ul>
-                <li><strong>Script URL:</strong> <code>byob-web-sdk-v2.js</code> always serves the <em>current release</em> of the SDK (3.5.0 today: &ldquo;v2&rdquo; is the file name, not the version), so existing pages upgrade without edits. The <a href="#setup">Starter Block</a> loads it in two lines: first the copy inside the Free Artificial Intelligence&trade; extension (<code>chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js</code>, so the app also works offline), then the official URL, which is skipped when the first line loaded. If you need a file that won&rsquo;t change under you, this release also has a pinned name: <code>byob-web-sdk-v3.5.js</code>.</li>
-                <li><strong>Where each new feature lives:</strong> roles, models and result shapes come from the <strong>player&rsquo;s extension</strong>. So <code>run(prompt, { role: 'image-generation' })</code> works with any v3 SDK as soon as the player has extension 0.3.5. Only <code>getCapabilities()</code> needs the v3.5 SDK file itself; check <code>typeof brain.getCapabilities === 'function'</code> before calling it.</li>
-                <li>Everything added since v2 is optional: see <a href="#v31">What&rsquo;s New</a>. Programs that are not web pages (Node, Python, CLI tools, agents such as OpenClaw) use the <a href="#server">local API server</a> instead of the SDK.</li>
+            <li><a href="/">&larr; Docs home</a></li>
+            <li><a href="#intro">Introduction</a></li>
+            <li><a href="#ai-rules">For AI Assistants</a></li>
+            <li><a href="#philosophy">The Golden Rules</a></li>
+            <li><a href="#setup">1. Quick Start</a></li>
+            <li><a href="#how">2. How It Works</a></li>
+            <li><a href="#protocol">3. The Protocol</a></li>
+            <li><a href="#engine">4. Engine Behaviour</a></li>
+            <li><a href="#implement">5. Implementing the Protocol</a></li>
+            <li><a href="#healthy">6. Healthy Non-Blocking Handling</a></li>
+            <li><a href="#non-blocking">7. Safe Request Wrapper</a></li>
+            <li><a href="#priorities">8. Priorities</a></li>
+            <li><a href="#cancellation">9. Cancellation</a></li>
+            <li><a href="#streaming">10. Streaming UI</a></li>
+            <li><a href="#precooking">11. Pre-cooking</a></li>
+            <li><a href="#small-models">12. Small Models & CPU</a></li>
+            <li><a href="#validation">13. Validation</a></li>
+            <li><a href="#antipatterns">14. Anti-patterns</a></li>
+            <li><a href="#testing">15. Testing</a></li>
+            <li><a href="#api">16. API Reference</a></li>
+            <li><a href="#v31">17. More than Chat</a></li>
+            <li><a href="#patchfetch">18. patchFetch</a></li>
+            <li><a href="#server">19. Local API Server</a></li>
+            <li><a href="#verified">20. Verified vs Not</a></li>
+            <li><a href="#example">21. Worked Example: Clip Pipeline</a></li>
+            <li><a href="#with-ai">22. Building It with an AI</a></li>
+            <li><a href="#tips">23. Patterns &amp; Tips for AI-Built Apps</a></li>
+        </ul>
+        </details>
+        <section id="intro">
+            <h1>Building with bringYourOwnBrain&trade;</h1>
+            <p style="font-size: 1.25rem; color: #fff;">A developer guide to adding private, on-device AI to web apps and games.</p>
+            <p>Because Bring Your Own Brain (BYOB) runs on the <strong>player's local hardware</strong> (via browser extension or web fallback), inference speeds can vary wildly from high-end GPUs to integrated mobile chips. Designing for BYOB requires a shift in mindset: the app must never wait for the AI.</p>
+            <p>Most examples here use a game, because games show the timing problems most clearly. The same rules apply to any web page: read &ldquo;player&rdquo; as &ldquo;user&rdquo; and &ldquo;scripted line&rdquo; as &ldquo;what you show without AI&rdquo;.</p>
+        <p>This guide covers the postMessage protocol, how the engine schedules requests, how to implement a client or hub, and the habits that keep a game responsive while a local model thinks.</p>
+            <p><strong>Versions:</strong> this guide documents <strong>SDK v3.5.0</strong> (browser extension 0.3.5), in open alpha.</p>
+            <ul>
+                <li><strong>Script URL:</strong> <code>byob-web-sdk-v2.js</code> always serves the <em>current release</em> of the SDK (3.5.0 today). The file name never changes, so existing pages update without edits. The <a href="#setup">Starter Block</a> loads it in two lines: first the copy inside the Free Artificial Intelligence&trade; extension (<code>chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js</code>, so the app also works offline), then the official URL, which is skipped when the first line loaded. If you need a file that won&rsquo;t change under you, this release also has a pinned name: <code>byob-web-sdk-v3.5.js</code>.</li>
+                <li><strong>Where features live:</strong> roles, models and result shapes come from the <strong>player&rsquo;s extension</strong>. Without it, the website hub answers <code>chat()</code> only. See <a href="#ways-to-run">three ways the model can run</a>.</li>
+                <li><strong>Everything beyond <code>chat()</code> is optional:</strong> see <a href="#v31">More than Chat</a>. Programs that are not web pages (Node, Python, CLI tools, agents such as OpenClaw) use the <a href="#server">local API server</a> instead of the SDK.</li>
             </ul>
             <div class="callout success">
                 <h4>Learning path: follow the steps in order</h4>
@@ -196,7 +254,7 @@
                     <li><strong>First line with a fallback:</strong> the <a href="#non-blocking">Safe Request Wrapper</a> (a scripted line first, the AI line if it arrives in time).</li>
                     <li><strong>Make it feel alive:</strong> <a href="#streaming">the typewriter queue</a> and <a href="#priorities">priorities</a>.</li>
                     <li><strong>Make it robust:</strong> <a href="#cancellation">cancellation</a>, <a href="#validation">validation</a>, <a href="#antipatterns">anti-patterns</a>, <a href="#testing">testing without a GPU</a>.</li>
-                    <li><strong>Ask by role:</strong> <code>declareNeeds()</code>, <code>getCapabilities()</code> and <code>role</code> on a call (<a href="#v31">What&rsquo;s New</a>).</li>
+                    <li><strong>Ask by role:</strong> <code>declareNeeds()</code>, <code>getCapabilities()</code> and <code>role</code> on a call (<a href="#v31">More than Chat</a>).</li>
                     <li><strong>Other kinds of model:</strong> <code>run()</code> for voice, speech recognition, embeddings, images and music; the result table in the <a href="#api">API Reference</a>.</li>
                     <li><strong>Existing cloud code:</strong> <a href="#patchfetch">patchFetch</a> (one line), or the <a href="#server">local API server</a> for programs outside the browser.</li>
                     <li><strong>Put it together:</strong> the <a href="#example">worked example</a> (text &rarr; image &rarr; voice &rarr; a short clip, every stage with a fallback), then <a href="#with-ai">build your own with an AI assistant</a>, following the <a href="#tips">patterns &amp; tips</a>.</li>
@@ -216,7 +274,7 @@
                     <li><strong>Unrelated edits must not touch the SDK block.</strong> When asked to change gameplay or UI, leave the Starter Block byte-for-byte unchanged. If you believe it needs changing, say so and wait.</li>
                     <li><strong>Never claim the AI path works unless you ran it against a real connected brain.</strong> State what you verified and what you could not.</li>
                     <li><strong>Fallback first.</strong> Every AI line needs a scripted fallback, and no game timer, button or turn may wait for the AI.</li>
-                    <li><strong>v3.x features are optional enhancements.</strong> <code>role</code>, <code>minContext</code>, <code>model</code>, <code>declareNeeds()</code>, <code>getModelInfo()</code>, <code>getCapabilities()</code>, <code>run()</code> and <code>countTokens()</code> need the browser extension and may report a missing model. Image generation also needs the player&rsquo;s optional Native Companion. A call without routing options behaves exactly like v2. Never make the game depend on a specific model, backend (browser or native) or cloud provider, and never mention API keys: none exist.</li>
+                    <li><strong>Everything beyond <code>chat()</code> is an optional enhancement.</strong> <code>role</code>, <code>minContext</code>, <code>model</code>, <code>declareNeeds()</code>, <code>getModelInfo()</code>, <code>run()</code> and <code>countTokens()</code> need the browser extension and may report a missing model (<code>declareNeeds()</code> and <code>getCapabilities()</code> are safe to call without it and say so). Image generation also needs the player&rsquo;s optional Native Companion. A call without routing options uses the model the player chose. Never make the game depend on a specific model, backend (browser or native) or cloud provider, and never mention API keys: none exist.</li>
                     <li><strong>Tool calling is opt-in and best effort.</strong> It exists only inside <code>patchFetch</code> with <code>tools: 'emulate'</code> (and on the local API server). <code>brain.chat()</code> has no tools option. Small models often answer in plain text instead of calling a tool, so every tool path needs a fallback too.</li>
                 </ol>
                 <p><strong>Things AI assistants commonly invent (none of these exist):</strong> <code>brain.stream()</code>, <code>brain.complete()</code>, <code>brain.isReady()</code>, <code>brain.on('state')</code>, <code>brain.off()</code>, <code>brain.disconnect()</code>, <code>brain.abort()</code>, <code>brain.stop()</code>, <code>brain.setModel()</code>, <code>brain.listModels()</code>, <code>brain.setRole()</code>, <code>brain.getModels()</code>, <code>brain.useNative()</code>, <code>options.stream</code>, <code>options.stop</code>, <code>options.signal</code> (AbortController), <code>options.system</code>, <code>options.tools</code> on <code>chat()</code>, <code>brain.installModel()</code>, <code>brain.getFeed()</code>, <code>brain.generateImage()</code>, <code>brain.tts()</code>, <code>brain.speak()</code>, <code>brain.transcribe()</code>, <code>brain.getRoles()</code>, image content parts in <code>chat()</code> messages, a <code>chat()</code> that resolves to an object (it resolves to a <strong>string</strong>), and an image <code>run()</code> that resolves to a Blob or a data URL (it resolves to <code>{ data: [{ bytes, mime }] }</code>).</p>
@@ -237,7 +295,7 @@
             <p>Copy this block verbatim. It loads the SDK as a classic script, mounts the connect button once, and records the connection state. Everything else in your game only <em>reads</em> <code>brain</code> and <code>aiReady()</code>.</p>
             <pre><code>&lt;!-- Load the SDK: two plain classic scripts, in this order, no async/defer/module.
      Line 1: the copy inside the Free AI extension (works offline; without the extension it fails harmlessly).
-     Line 2: the official URL (skipped when line 1 loaded). "-v2.js" is the current release (3.5.0). --&gt;
+     Line 2: the official URL (skipped when line 1 loaded). The file name never changes: it always serves the current release. --&gt;
 &lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
 &lt;script src="https://bringyourownbrain.org/byob-web-sdk-v2.js"&gt;&lt;/script&gt;
 
@@ -386,13 +444,13 @@ Game: p.cancel() -&gt; BYOB_CANCEL {id}   Hub: CANCELLED 'cancelled'</code></pre
                 <tr><td>Slow starts</td><td><strong>Website hub:</strong> the saved model is loaded again on every page visit, so the first reply takes longer. <strong>Extension:</strong> if the engine slept (idle 10 minutes by default) the next request wakes it first, and if it does not accept a request within <strong>8 s</strong> the hub sends <code>ERROR 'The local AI engine did not respond. Try again.'</code> Use generous timeouts and always have a fallback.</td></tr>
                 <tr><td>Tab closed</td><td>Closing the game tab cancels its running request.</td></tr>
                 <tr><td>Approval</td><td>Per site (origin; <code>file://</code> pages are stored as <code>'file://'</code>). An approved site starts the engine silently; a new site must go through the notice and consent first.</td></tr>
-                <tr><td>Two engines (v3)</td><td>With the extension, a router in the service worker sits in front of the <strong>Browser engine</strong> (always present; the default and the fallback) and the optional <strong>Native Companion</strong> (since v3.3 it runs llama.cpp&rsquo;s prebuilt <code>llama-server</code>, with the model&rsquo;s own chat template and a prompt cache, so a re-sent long prefix is not processed again). The queue, priorities, preemption, caps, limits and the 8 s acceptance rule above are identical for both. If the companion is not installed, not allowed or stops, the browser engine serves the call silently. If the companion dies mid-stream, that one call ends with an error (a half-finished answer is never silently restarted) and the next call is fine.</td></tr>
-                <tr><td>Routing (v3)</td><td>A call with no routing options uses the model the player chose, exactly as in v2. A call that names a <code>role</code> or <code>model</code> is resolved across both catalogs; if the chosen model is too small for <code>minContext</code> the router falls back to the best qualifying one. A few models stay loaded (&ldquo;hot&rdquo;, least recently used is evicted) within the player&rsquo;s memory allotment. The player controls all of this; an app can only ask.</td></tr>
-                <tr><td>Automatic installs (v3.3)</td><td>Off by default; the player turns on &ldquo;Automatically manage model installs&rdquo;. Then an approved site that asks for a role with no model installed gets a curated default: it installs silently with progress in the connect box up to the player&rsquo;s size limit (no practical limit by default; the player can lower it or set 0 to always be asked), restricted licences always need one click, and nothing downloads without 2.5&times; the space free. The call that triggered it still fails at once (<code>no_model_for_role</code> with <code>err.installing === true</code>); your scripted line runs and a later call finds the model. Pages can only name a role, never a download.</td></tr>
+                <tr><td>Two engines</td><td>With the extension, a router in the service worker sits in front of the <strong>Browser engine</strong> (always present; the default and the fallback) and the optional <strong>Native Companion</strong> (it runs llama.cpp&rsquo;s prebuilt <code>llama-server</code>, with the model&rsquo;s own chat template and a prompt cache, so a re-sent long prefix is not processed again). The queue, priorities, preemption, caps, limits and the 8 s acceptance rule above are identical for both. If the companion is not installed, not allowed or stops, the browser engine serves the call silently. If the companion dies mid-stream, that one call ends with an error (a half-finished answer is never silently restarted) and the next call is fine.</td></tr>
+                <tr><td>Routing</td><td>A call with no routing options uses the model the player chose. A call that names a <code>role</code> or <code>model</code> is resolved across both catalogs; if the chosen model is too small for <code>minContext</code> the router falls back to the best qualifying one. A few models stay loaded (&ldquo;hot&rdquo;, least recently used is evicted) within the player&rsquo;s memory allotment. The player controls all of this; an app can only ask.</td></tr>
+                <tr><td>Automatic installs (extension)</td><td>Off by default; the player turns on &ldquo;Automatically manage model installs&rdquo;. Then an approved site that asks for a role with no model installed gets a curated default: it installs silently with progress in the connect box up to the player&rsquo;s size limit (no practical limit by default; the player can lower it or set 0 to always be asked), restricted licences always need one click, and nothing downloads without 2.5&times; the space free. The call that triggered it still fails at once (<code>no_model_for_role</code> with <code>err.installing === true</code>); your scripted line runs and a later call finds the model. Pages can only name a role, never a download.</td></tr>
                 <tr><td>Models on the website hub</td><td>The visitor picks one of three: Qwen2.5 0.5B (preselected), Qwen2.5 1.5B or Qwen3 1.7B. The hub uses the GPU when it can and the CPU otherwise. See <a href="#website-hub">the website hub</a>.</td></tr>
                 <tr><td>Default model in the extension</td><td>Qwen3 1.7B on computers with WebGPU; Qwen2.5 0.5B without WebGPU. In the Chrome Web Store version, GPU models that run in the browser (WebLLM/MLC) are the bundled built-ins (their engine code ships inside the extension, so it runs no downloaded code). Players can still add any ONNX model from Hugging Face, which also runs on the GPU, and any GGUF model through the Native Companion for bigger models. Every build loads a WebLLM model only when its engine library is bundled (a source build can also load a custom model whose library is hosted on Hugging Face); otherwise the ONNX or GGUF version is the way. <strong>First run:</strong> no player needs the extension&rsquo;s Models tab. &ldquo;Allow&rdquo; in your connect box (or the first message in the extension&rsquo;s own chat) downloads that default model, with progress, then answers. The extension&rsquo;s network requests go only to Hugging Face.</td></tr>
-                <tr><td>Reasoning models (v3.5)</td><td>Qwen3 and similar models write a <code>&lt;think&gt;&hellip;&lt;/think&gt;</code> block first. Both hubs hide it from <code>chat()</code> and switch thinking off where the model allows. With the extension, the player can turn on &ldquo;Show model thinking&rdquo;. Do not depend on seeing it. Native (GGUF) models load with a 32k context by default (the player&rsquo;s setting, never above the model&rsquo;s maximum, stepped down to fit the memory allotment); ask for more with <code>minContext</code>.</td></tr>
-                <tr><td>Privacy</td><td>The website hub downloads model files from Hugging Face and its engine code from jsDelivr and GitHub; prompts are not sent to them. Conversations are not stored; only local counters (tokens, bytes not re-downloaded) are kept for the player&rsquo;s receipt (v3.5: it updates live while replies stream).</td></tr>
+                <tr><td>Reasoning models</td><td>Qwen3 and similar models write a <code>&lt;think&gt;&hellip;&lt;/think&gt;</code> block first. Both hubs hide it from <code>chat()</code> and switch thinking off where the model allows. With the extension, the player can turn on &ldquo;Show model thinking&rdquo;. Do not depend on seeing it. Native (GGUF) models load with a 32k context by default (the player&rsquo;s setting, never above the model&rsquo;s maximum, stepped down to fit the memory allotment); ask for more with <code>minContext</code>.</td></tr>
+                <tr><td>Privacy</td><td>The website hub downloads model files from Hugging Face and its engine code from jsDelivr and GitHub; prompts are not sent to them. Conversations are not stored; only local counters (tokens, bytes not re-downloaded) are kept for the player&rsquo;s receipt.</td></tr>
             </table>
         </section>
 
@@ -793,8 +851,8 @@ addEventListener('message', (e) =&gt; {
                     <li><code>onState(state, message)</code>: <code>state</code> is <code>'idle'</code>, <code>'ready'</code>, <code>'error'</code> or <code>'denied'</code> (the player declined). Called synchronously from the SDK&rsquo;s message handler.</li>
                     <li><code>onChunk(text)</code>: shared fallback stream handler (prefer per-request <code>onChunk</code>). <code>onDone(meta)</code>: shared fallback for the end-of-request metadata (prefer per-request <code>onDone</code>).</li>
                     <li><code>hubUrl</code>, <code>useExtension</code>, <code>extensionId</code>: advanced hub selection. A custom <code>hubUrl</code> always wins over the extension. Leave unset normally.</li>
-                    <li><span class="pill">v3</span><code>requires</code>: <code>{ task, chat, inputs: [...], minContext }</code>, what your app needs from the player&rsquo;s selected model. <code>prefers</code>: <code>{ repos: ['owner/model'] }</code>, a suggestion the player must accept themselves. <code>onModelMismatch(status)</code>: called with <code>{ ok, blocking, advisory, info }</code> when the model does not fit. Extension only.</li>
-                    <li><span class="pill">v3</span><code>bannerWidth</code> / <code>bannerHeight</code>: size of the compact box while it shows the &ldquo;no model for this&rdquo; banner (defaults <code>'320px'</code> / <code>'150px'</code>).</li>
+                    <li><span class="pill">extension</span><code>requires</code>: <code>{ task, chat, inputs: [...], minContext }</code>, what your app needs from the player&rsquo;s selected model. <code>prefers</code>: <code>{ repos: ['owner/model'] }</code>, a suggestion the player must accept themselves. <code>onModelMismatch(status)</code>: called with <code>{ ok, blocking, advisory, info }</code> when the model does not fit. Extension only.</li>
+                    <li><span class="pill">extension</span><code>bannerWidth</code> / <code>bannerHeight</code>: size of the compact box while it shows the &ldquo;no model for this&rdquo; banner (defaults <code>'320px'</code> / <code>'150px'</code>).</li>
                 </ul>
             </div>
 
@@ -807,22 +865,22 @@ addEventListener('message', (e) =&gt; {
                     <li><code>brain.destroy()</code>: removes the iframe and rejects pending requests with a plain Error (&lsquo;bringYourOwnBrain was disconnected.&rsquo;, no <code>cancelled</code> flag). For teardown only.</li>
                     <li><code>brain.state</code>, <code>brain.mode</code> (<code>'web'</code> | <code>'extension'</code>), <code>brain.viaExtension</code>, <code>brain.version</code>, <code>brain.iframe</code>, <code>brain.onChunk</code>, <code>brain.onState</code>.</li>
                     <li><code>brain.ask</code>, <code>brain.generate</code>, <code>brain.prompt</code> are aliases of <code>brain.chat</code>.</li>
-                    <li><span class="pill">v3</span><code>brain.lastUsage</code> (metadata of the last finished request: <code>finish_reason</code>, <code>usage</code>, <code>trimmed</code>, <code>maxTokens</code>, <code>limitedBy</code>), <code>brain.lastResolution</code> (which model <code>getModelInfo(query)</code> resolved to, and why), <code>brain.modelStatus</code> (last <code>{ ok, blocking, advisory }</code>). All <code>null</code> until first set.</li>
-                    <li><span class="pill">v3</span><code>await brain.declareNeeds([{ role, minContext, inputs }])</code>: say up front what the app needs. Resolves <code>{ ok, supported, needs: [...] }</code> and <strong>never rejects</strong> (after 10 s without an answer it resolves with <code>timedOut: true</code> and an empty <code>needs</code>). An unmet need shows the player a small non-blocking banner and the app keeps running; <code>supported: false</code> means there is no extension (each need then has <code>ok: null</code>). One entry per need, in your order:
+                    <li><span class="pill">extension</span><code>brain.lastUsage</code> (metadata of the last finished request: <code>finish_reason</code>, <code>usage</code>, <code>trimmed</code>, <code>maxTokens</code>, <code>limitedBy</code>), <code>brain.lastResolution</code> (which model <code>getModelInfo(query)</code> resolved to, and why), <code>brain.modelStatus</code> (last <code>{ ok, blocking, advisory }</code>). All <code>null</code> until first set.</li>
+                    <li><code>await brain.declareNeeds([{ role, minContext, inputs }])</code>: say up front what the app needs. Resolves <code>{ ok, supported, needs: [...] }</code> and <strong>never rejects</strong> (after 10 s without an answer it resolves with <code>timedOut: true</code> and an empty <code>needs</code>). An unmet need shows the player a small non-blocking banner and the app keeps running; <code>supported: false</code> means there is no extension (each need then has <code>ok: null</code>). One entry per need, in your order:
                         <pre><code>{ role, minContext?, ok: true,  model: { id, name, backend }, reason, note }          // served: model is an OBJECT
 { role, minContext?, ok: false, code, message, recommended: [ { preset, name, ... } ],  // not served: recommended is a LIST
   installing?, banner }</code></pre></li>
-                    <li><span class="pill">v3.5</span><code>await brain.getCapabilities()</code>: everything the player&rsquo;s setup can do, in <strong>one round trip</strong>. <strong>Never rejects and never opens the connect box.</strong> Resolves:
+                    <li><code>await brain.getCapabilities()</code>: everything the player&rsquo;s setup can do, in <strong>one round trip</strong>. <strong>Never rejects and never opens the connect box.</strong> Resolves:
                         <pre><code>{ sdkVersion: '3.5.0', mode: 'extension' | 'web', viaExtension, connected,
   webgpu, nativeConnected, deviceMemoryGB, sdServer?, extensionVersion?,
   roles: { 'text-generation': { ready: true, installed: true, model, name, backend, maxContext, models },
            music:             { ready: false, installed: false, recommended: 'musicgen-small' }, ... },
   legacy?: true, error? }</code></pre>
-                        Before the player connects it answers at once with <code>connected: false</code>. On the website hub only <code>'text-generation'</code> is listed. An extension older than 0.3.5 answers through one <code>getModelInfo()</code> (<code>legacy: true</code>, text only). Not on SDK files older than v3.5: check that the method exists.</li>
-                    <li><span class="pill">v3</span><code>await brain.getModelInfo(query?)</code>: the selected model&rsquo;s info (<code>contextWindow</code>, <code>maxOutput</code>, <code>modalities</code>, backends, ...) or <code>null</code>. With <code>query = { role, minContext, model }</code> it reports which model <em>would</em> serve that call. Extension only (rejects with the web hub, and after 8 s without an answer).</li>
-                    <li><span class="pill">v3</span><code>brain.run(input, options) &rarr; Promise</code>: call a model&rsquo;s own pipeline (voice, speech recognition, embeddings, images, music, ...). Typed arrays, ArrayBuffers and Blobs are allowed in and out; <code>options</code> also take the routing keys of <code>chat()</code> (<code>role</code>, <code>model</code>, <code>minContext</code>, ...), <code>priority</code>, <code>onChunk</code>, <code>onDone</code>. Like <code>chat()</code>, the returned Promise has <code>.id</code> and <strong><code>.cancel()</code></strong>, and rejects with <code>err.cancelled === true</code> when cancelled or preempted. Extension only. Results: see the table below.</li>
-                    <li><span class="pill">v3</span><code>brain.countTokens(input) &rarr; Promise</code>: resolves <code>{ tokens, exact, contextWindow }</code> (<code>exact: false</code> is an estimate). Has <code>.cancel()</code> too. Extension only.</li>
-                    <li><span class="pill">v3.1</span>Statics: <code>BringYourOwnBrainWeb.patchFetch(opts)</code>, <code>.createFetch(opts)</code>, <code>.detectProvider({ url, method, body })</code>, <code>.detectPatchFetch</code> (alias of <code>patchFetch</code>), <code>.sdkVersion</code> (<code>'3.5.0'</code>). See <a href="#patchfetch">patchFetch</a>. The only instance method added after v3.1 is <code>getCapabilities()</code> (v3.5).</li>
+                        Before the player connects it answers at once with <code>connected: false</code>. On the website hub only <code>'text-generation'</code> is listed. If the extension takes too long to answer, you get a text-only result with <code>legacy: true</code>.</li>
+                    <li><span class="pill">extension</span><code>await brain.getModelInfo(query?)</code>: the selected model&rsquo;s info (<code>contextWindow</code>, <code>maxOutput</code>, <code>modalities</code>, backends, ...) or <code>null</code>. With <code>query = { role, minContext, model }</code> it reports which model <em>would</em> serve that call. Extension only (rejects with the web hub, and after 8 s without an answer).</li>
+                    <li><span class="pill">extension</span><code>brain.run(input, options) &rarr; Promise</code>: call a model&rsquo;s own pipeline (voice, speech recognition, embeddings, images, music, ...). Typed arrays, ArrayBuffers and Blobs are allowed in and out; <code>options</code> also take the routing keys of <code>chat()</code> (<code>role</code>, <code>model</code>, <code>minContext</code>, ...), <code>priority</code>, <code>onChunk</code>, <code>onDone</code>. Like <code>chat()</code>, the returned Promise has <code>.id</code> and <strong><code>.cancel()</code></strong>, and rejects with <code>err.cancelled === true</code> when cancelled or preempted. Extension only. Results: see the table below.</li>
+                    <li><span class="pill">extension</span><code>brain.countTokens(input) &rarr; Promise</code>: resolves <code>{ tokens, exact, contextWindow }</code> (<code>exact: false</code> is an estimate). Has <code>.cancel()</code> too. Extension only.</li>
+                    <li>Statics: <code>BringYourOwnBrainWeb.patchFetch(opts)</code>, <code>.createFetch(opts)</code>, <code>.detectProvider({ url, method, body })</code>, <code>.detectPatchFetch</code> (alias of <code>patchFetch</code>), <code>.sdkVersion</code> (<code>'3.5.0'</code>). See <a href="#patchfetch">patchFetch</a>.</li>
                 </ul>
             </div>
 
@@ -833,14 +891,14 @@ addEventListener('message', (e) =&gt; {
                     <li><code>options.priority</code>: <code>'high'</code> | <code>'normal'</code> (default) | <code>'low'</code>.</li>
                     <li><code>options.onChunk(text)</code>: streamed delta text for this request.</li>
                     <li><code>options.max_tokens</code>: default 120. Capped at 1,024 on the website hub; with the extension, the model&rsquo;s context window and the player&rsquo;s settings are the limit. <code>options.temperature</code>: default 0.7. Other plain (cloneable) values are passed through.</li>
-                    <li><code>options.onDone(meta)</code> (v3): called with the same metadata as <code>brain.lastUsage</code>.</li>
-                    <li><span class="pill">v3</span>Routing keys, all optional, extension only, stripped before reaching the model library: <code>role</code> (see the role table below), <code>minContext</code> (tokens), <code>model</code> (a local model id), <code>strictModel</code> (fail rather than substitute), <code>inputs</code> (e.g. <code>['image']</code>), <code>overflow: 'trim'</code> (drop the oldest messages instead of failing; the player&rsquo;s setting can override).</li>
+                    <li><code>options.onDone(meta)</code> (extension only): called with the same metadata as <code>brain.lastUsage</code>.</li>
+                    <li><span class="pill">extension</span>Routing keys, all optional, extension only, stripped before reaching the model library: <code>role</code> (see the role table below), <code>minContext</code> (tokens), <code>model</code> (a local model id), <code>strictModel</code> (fail rather than substitute), <code>inputs</code> (e.g. <code>['image']</code>), <code>overflow: 'trim'</code> (drop the oldest messages instead of failing; the player&rsquo;s setting can override).</li>
                 </ul>
-                <p><strong>Returns</strong> a Promise resolving to the full reply as a string, with <code>.id</code> and <code>.cancel()</code> attached. On cancellation it rejects with an Error where <code>err.cancelled === true</code>, <code>err.reason</code> is <code>'cancelled' | 'preempted' | 'dropped'</code>, and <code>err.partial</code> is the text received so far. Other failures reject with an ordinary Error (<code>err.message</code>). Messages you can meet: &lsquo;bringYourOwnBrain is not connected yet.&rsquo; (SDK, not ready), &lsquo;Not connected. Finish the bringYourOwnBrain connect steps first.&rsquo; (hub), &lsquo;The local AI engine did not respond. Try again.&rsquo; (no accept within 8 s), &lsquo;The local AI engine stopped unexpectedly.&rsquo;, &lsquo;No model is selected&hellip;&rsquo;, &lsquo;Model is not loaded.&rsquo;. Treat all of them as &ldquo;use the scripted line&rdquo;. v3 failures can carry <code>err.code</code>: <code>'no_model_for_role'</code> (nothing installed serves that role; the player sees a banner, or, with automatic installs on, <code>err.installing === true</code> and <code>err.autoInstall</code> describe the download that just started), <code>'context_exceeded'</code> (<code>err.promptTokens</code>, <code>err.contextWindow</code>) and <code>'model_mismatch'</code>.</p>
+                <p><strong>Returns</strong> a Promise resolving to the full reply as a string, with <code>.id</code> and <code>.cancel()</code> attached. On cancellation it rejects with an Error where <code>err.cancelled === true</code>, <code>err.reason</code> is <code>'cancelled' | 'preempted' | 'dropped'</code>, and <code>err.partial</code> is the text received so far. Other failures reject with an ordinary Error (<code>err.message</code>). Messages you can meet: &lsquo;bringYourOwnBrain is not connected yet.&rsquo; (SDK, not ready), &lsquo;Not connected. Finish the bringYourOwnBrain connect steps first.&rsquo; (hub), &lsquo;The local AI engine did not respond. Try again.&rsquo; (no accept within 8 s), &lsquo;The local AI engine stopped unexpectedly.&rsquo;, &lsquo;No model is selected&hellip;&rsquo;, &lsquo;Model is not loaded.&rsquo;. Treat all of them as &ldquo;use the scripted line&rdquo;. Failures from the extension can also carry <code>err.code</code>: <code>'no_model_for_role'</code> (nothing installed serves that role; the player sees a banner, or, with automatic installs on, <code>err.installing === true</code> and <code>err.autoInstall</code> describe the download that just started), <code>'context_exceeded'</code> (<code>err.promptTokens</code>, <code>err.contextWindow</code>) and <code>'model_mismatch'</code>.</p>
             </div>
 
             <div class="callout">
-                <h4>Roles (v3.5)</h4>
+                <h4>Roles</h4>
                 <table>
                     <tr><th>Role</th><th>Aliases accepted</th><th>Call with</th><th>Served by</th></tr>
                     <tr><td><code>'text-generation'</code></td><td><code>'text'</code>, <code>'chat'</code></td><td><code>chat()</code></td><td>browser or native</td></tr>
@@ -848,10 +906,10 @@ addEventListener('message', (e) =&gt; {
                     <tr><td><code>'embeddings'</code></td><td><code>'feature-extraction'</code></td><td><code>run()</code></td><td>browser or native</td></tr>
                     <tr><td><code>'stt'</code></td><td><code>'automatic-speech-recognition'</code></td><td><code>run()</code></td><td>browser</td></tr>
                     <tr><td><code>'tts'</code></td><td><code>'text-to-speech'</code>, <code>'speech'</code></td><td><code>run()</code></td><td>browser</td></tr>
-                    <tr><td><span class="pill">v3.5</span><code>'image-generation'</code></td><td><code>'image'</code>, <code>'text-to-image'</code></td><td><code>run()</code></td><td>Native Companion + stable-diffusion.cpp <code>sd-server</code></td></tr>
-                    <tr><td><span class="pill">v3.5</span><code>'music'</code></td><td><code>'text-to-audio'</code>, <code>'text-to-music'</code></td><td><code>run()</code></td><td>browser (MusicGen)</td></tr>
+                    <tr><td><code>'image-generation'</code></td><td><code>'image'</code>, <code>'text-to-image'</code></td><td><code>run()</code></td><td>Native Companion + stable-diffusion.cpp <code>sd-server</code></td></tr>
+                    <tr><td><code>'music'</code></td><td><code>'text-to-audio'</code>, <code>'text-to-music'</code></td><td><code>run()</code></td><td>browser (MusicGen)</td></tr>
                 </table>
-                <p><strong>Changed in v3.5:</strong> <code>'text-to-audio'</code> means <strong>music</strong> (it meant text-to-speech in v3.4). Old code that still asks for it gets the TTS model when no music model is installed, so it keeps working, but new code should say <code>'tts'</code> or <code>'music'</code>.</p>
+                <p><strong>Watch out:</strong> <code>'text-to-audio'</code> means <strong>music</strong>, not speech. For a voice, say <code>'tts'</code>.</p>
             </div>
 
             <div class="callout">
@@ -883,19 +941,11 @@ canvas.getContext('2d').drawImage(bitmap, 0, 0);</code></pre>
 
 
         <section id="v31">
-            <h2>17. What&rsquo;s New (v3.1 &rarr; v3.5)</h2>
-            <p>Everything here is optional and additive. Without the extension, or without the new options, your game runs exactly as it did on v2. The Golden Rules apply unchanged: a missing model, a missing native companion, an install in progress or a refused feature is just another reason to use the scripted line.</p>
-            <table>
-                <tr><th>Release</th><th>What it added (for developers)</th></tr>
-                <tr><td>v3.1</td><td>Two engines behind one router (browser + optional Native Companion); calls by <code>role</code> / <code>minContext</code>; <code>declareNeeds()</code>, <code>getModelInfo()</code>, <code>run()</code>, <code>countTokens()</code>; <code>patchFetch</code> for OpenAI-compatible, Anthropic and Gemini code.</td></tr>
-                <tr><td>v3.2</td><td>patchFetch: opt-in <strong>tool calling</strong> (<code>tools: 'emulate'</code>), <strong>reasoning</strong> kept out of the answer, the <strong>OpenAI Responses API</strong>, <strong>Ollama&rsquo;s native API</strong>, model listings answered locally. The first local API server.</td></tr>
-                <tr><td>v3.3</td><td>The Native Companion and the local API server run on llama.cpp&rsquo;s <code>llama-server</code> (prompt cache, the model&rsquo;s own tool templates); the server speaks OpenAI, Anthropic, Responses and Ollama on one port; speech roles (<code>stt</code>, <code>tts</code>) with a default SpeechT5 voice; hardware-matched default models; optional automatic installs and the retryable <code>model_installing</code> answer in patchFetch.</td></tr>
-                <tr><td>v3.4</td><td>No SDK change (version number only). The extension gained an Apps &amp; Games marketplace, Popular Models and a Community feed for players, all driven by one curated feed file.</td></tr>
-                <tr><td>v3.5</td><td>Two new roles: <strong><code>image-generation</code></strong> (Native Companion + stable-diffusion.cpp) and <strong><code>music</code></strong> (MusicGen in the browser). <strong><code>brain.getCapabilities()</code></strong>, every role in one round trip. patchFetch and the local API server answer <strong><code>/v1/images/generations</code></strong>. <code>'text-to-audio'</code> now means music. Restricted-licence models install only after the player accepts the licence. The extension&rsquo;s own interface can be translated by the player&rsquo;s local model (no developer change). No developer change either: first run needs no Models tab (one-tap first model), the extension talks only to Hugging Face, and the player&rsquo;s receipt updates live.</td></tr>
-            </table>
+            <h2>17. More than Chat: Roles, Images and Music</h2>
+            <p>Everything here is optional. The Golden Rules still apply: a missing model, a missing native companion, an install in progress or a refused feature is just another reason to use the scripted line.</p>
             <h3>Two engines behind one router</h3>
             <ul>
-                <li><strong>Browser engine</strong> (WebGPU, ONNX, WASM CPU): unchanged from v2, always present, the default and the fallback. It also caches Hugging Face models in the browser.</li>
+                <li><strong>Browser engine</strong> (WebGPU, ONNX, WASM CPU): always present, the default and the fallback. It also caches Hugging Face models in the browser.</li>
                 <li><strong>Native Companion</strong> (GGUF models through llama.cpp&rsquo;s <code>llama-server</code>): an optional program the player installs. It talks to the extension over Chrome native messaging (host <code>org.bringyourownbrain.native</code>) and needs an optional <code>nativeMessaging</code> permission that the player grants themselves. Apps cannot detect or require it; they can only ask for a role or a context size and let the router decide. It is in open alpha: the <a href="native-setup.html">setup guide</a> has the current install steps.</li>
                 <li>Both engines share the same queue, priorities, preemption and cancel behaviour. Cancelling reaches the native engine immediately.</li>
             </ul>
@@ -919,7 +969,7 @@ const vec = await brain.run('a sentence', { role: 'embeddings' });              
 const voice = await brain.run('Hello there!', { role: 'tts' });                         // { audio, sampling_rate }; a default voice is used if you send none
 console.log(brain.lastUsage);                                                          // finish_reason, usage, trimmed, ...
 
-// v3.5: everything at once (one round trip, never rejects, never opens the connect box)
+// everything at once (one round trip, never rejects, never opens the connect box)
 if (typeof brain.getCapabilities === 'function') {
   const caps = await brain.getCapabilities();
   if (caps.roles['image-generation'] &amp;&amp; caps.roles['image-generation'].ready) enableAiFrames();
@@ -939,7 +989,7 @@ async function checkExtras() {
             <div class="callout">
                 <h4>Rules for these calls</h4>
                 <ul>
-                    <li><strong>Plain <code>chat()</code> is still v2.</strong> With no routing options the model the player picked is used. Only calls that name a <code>role</code> or <code>model</code> are routed across both catalogs.</li>
+                    <li><strong>Plain <code>chat()</code> stays simple.</strong> With no routing options, the model the player picked is used. Only calls that name a <code>role</code> or <code>model</code> are routed across both catalogs.</li>
                     <li><strong>Check <code>brain.mode === 'extension'</code></strong> (after <code>await brain.mount()</code>) before relying on <code>run</code>, <code>countTokens</code>, <code>getModelInfo</code> or roles. With the web hub, <code>getModelInfo</code> rejects, <code>declareNeeds</code> resolves <code>supported: false</code> and <code>getCapabilities</code> lists <code>text-generation</code> only.</li>
                     <li><strong>Which to use:</strong> <code>declareNeeds()</code> tells the <em>player</em> what you would like (it may show the banner). <code>getCapabilities()</code> tells <em>you</em> what is available, silently, so you can switch features on. <code>getModelInfo(query)</code> answers for one role in more detail (context window, max output).</li>
                     <li><strong>The player is in control.</strong> They choose models, per-model context windows, a reply ceiling, what happens on overflow, and whether models may install automatically. An app can only ask for less than the player allows, and can only name a role, never a download.</li>
@@ -948,21 +998,21 @@ async function checkExtras() {
                 </ul>
             </div>
             <h3>Protocol impact</h3>
-            <p>None for the core: the seven messages in section 3 are unchanged since v2, and every request still ends with exactly one terminal event. v3 adds extension-only helper messages that the SDK uses for <code>run</code>, <code>countTokens</code>, <code>getModelInfo</code>, <code>declareNeeds</code> and (v3.5) <code>getCapabilities</code>, plus the <code>'banner'</code> layout action. A client written from section 3 keeps working.</p>
-            <h3>Images and music (v3.5)</h3>
+            <p>The seven messages in section 3 are the core, and every request ends with exactly one terminal event. The extension also has helper messages that the SDK uses for <code>run</code>, <code>countTokens</code>, <code>getModelInfo</code>, <code>declareNeeds</code> and <code>getCapabilities</code>, plus the <code>'banner'</code> layout action. A client written from section 3 keeps working.</p>
+            <h3>Images and music</h3>
             <ul>
                 <li><strong>Image generation</strong> runs on the player&rsquo;s optional Native Companion through stable-diffusion.cpp&rsquo;s <code>sd-server</code> (GGUF weights; Vulkan, Metal or CPU). Without the companion, the call rejects with <code>no_model_for_role</code>, and the recommendation says the companion is needed. The curated model is SD-Turbo: 2 GB, Stability AI Community Licence, 1&ndash;4 steps, best at 512 px.</li>
                 <li><strong>Music</strong> runs in the browser (MusicGen small). Its weights are <strong>CC-BY-NC-4.0, non-commercial</strong>: music made with it may not be sold or used in a commercial product. If that matters for your app, keep a local synth (WebAudio) as the default and offer MusicGen as an extra.</li>
                 <li><strong>Licences:</strong> both models are &ldquo;restricted&rdquo;: the extension never installs them silently. The player sees the licence and presses &ldquo;Accept licence &amp; install&rdquo;. An app can ask for the role, never for the download.</li>
                 <li><strong>First call:</strong> the first image call also loads a 2 GB model, so allow a generous timeout (the worked example uses 120 s) and show your fallback meanwhile.</li>
             </ul>
-            <h3 id="get-listed">Getting your game in front of players (v3.5)</h3>
+            <h3 id="get-listed">Getting your app or game listed</h3>
             <p>The web directory at <a href="https://freeartificialintelligence.org/marketplace" target="_blank" rel="noopener">freeartificialintelligence.org/marketplace</a> lists open-source browser apps that use AI, and the extension&rsquo;s <strong>Apps &amp; Games</strong> tab (its feed) and &ldquo;Browse All&rdquo; button lead there. Nothing in the SDK changes for listed games.</p>
             <ul>
                 <li><strong>Get listed:</strong> put the game in a public GitHub repository with an open licence and add the topic <code>byob-app</code>, <code>byob-game</code> or <code>byob-ai</code>. The marketplace&rsquo;s scanner finds it on its own (it also finds apps that call OpenAI, Anthropic, Gemini or Ollama from the browser). Nobody approves listings by hand. To opt out, add the topic <code>no-byob</code> or a <code>.byobignore</code> file.</li>
                 <li><strong>How it runs there:</strong> the marketplace stores facts about your app, never its files. When someone plays, <em>their browser</em> loads your app from your GitHub Pages site, or from the jsDelivr CDN at the commit the scanner saw, into a sandboxed frame, with the SDK and <code>patchFetch</code> added before your first script.</li>
                 <li><strong>Make it load:</strong> one <code>index.html</code> at the repository root (or a published GitHub Pages site for apps that need a build); relative paths, or root paths written in the HTML; no Web Workers started from your own files (browsers require same-origin workers). A single self-contained file (T9) always works.</li>
-                <li><strong>Fork, port and heal someone else&rsquo;s app (Dec 17):</strong> most open-source AI apps ask for an API key (&ldquo;bring your own key&rdquo;). To make a BYOB version: fork it on GitHub (keep its <code>LICENSE</code>, <code>NOTICE</code> and credit to the authors), add the two-line SDK loader and <a href="#patchfetch"><code>patchFetch</code></a> before its own scripts, publish it (GitHub Pages for built apps), and add the topic <code>byob-ai</code> to <em>your fork</em> yourself. Forks are listed: the marketplace shows your version under the original app (&ldquo;App Title (N)&rdquo;), with the original author&rsquo;s credit on every version and yours on your own. An app that is only source code (React, Vite, an AI Studio export) needs a build first: <code>npm run build</code>. An app with no AI in it can carry the topic too, but for now the marketplace marks it &ldquo;Not supported yet&rdquo; and leaves it out of the lists until it calls a supported AI API or uses the SDK.</li>
+                <li><strong>Fork, port and heal someone else&rsquo;s app:</strong> most open-source AI apps ask for an API key (&ldquo;bring your own key&rdquo;). To make a BYOB version: fork it on GitHub (keep its <code>LICENSE</code>, <code>NOTICE</code> and credit to the authors), add the two-line SDK loader and <a href="#patchfetch"><code>patchFetch</code></a> before its own scripts, publish it (GitHub Pages for built apps), and add the topic <code>byob-ai</code> to <em>your fork</em> yourself. Forks are listed: the marketplace shows your version under the original app (&ldquo;App Title (N)&rdquo;), with the original author&rsquo;s credit on every version and yours on your own. An app that is only source code (React, Vite, an AI Studio export) needs a build first: <code>npm run build</code>. An app with no AI in it can carry the topic too, but for now the marketplace marks it &ldquo;Not supported yet&rdquo; and leaves it out of the lists until it calls a supported AI API or uses the SDK.</li>
                 <li><strong>Ratings decide:</strong> every app starts <em>Untested</em>. After 10 player ratings, whatever they say, it moves to the main lists (tagged apps to the <strong>BYOB apps</strong> tab), sorted by score. Players rate once each: did it load, is it spam, does it use AI, does it work. More than 100 ratings with 34% or more &ldquo;spam&rdquo; hides an app. The marketplace never claims an app works.</li>
             </ul>
         </section>
@@ -972,35 +1022,35 @@ async function checkExtras() {
             <p>One line makes an app&rsquo;s existing <code>fetch()</code> calls to a supported provider be answered by the player&rsquo;s local model, so open-source apps written for a cloud API can run without keys or bills. The app&rsquo;s own SDK parses the response as if it came from the cloud. patchFetch is part of the SDK file itself (no separate download).</p>
             <pre><code>const brain = new BringYourOwnBrainWeb({ /* Starter Block options */ });
 BringYourOwnBrainWeb.patchFetch({ brain });                       // OpenAI, Grok, Groq, Mistral, ..., Anthropic and Gemini: detected automatically
-BringYourOwnBrainWeb.patchFetch({ brain, tools: 'emulate' });     // v3.2: ...and tool / function calling works (best effort)
-BringYourOwnBrainWeb.patchFetch({ brain, ollama: true });         // v3.2: ...and apps written for a local Ollama work too
+BringYourOwnBrainWeb.patchFetch({ brain, tools: 'emulate' });     // ...and tool / function calling works (best effort)
+BringYourOwnBrainWeb.patchFetch({ brain, ollama: true });         // ...and apps written for a local Ollama work too
 
 // If an SDK keeps its own fetch (or you prefer no global patch):
 const f = BringYourOwnBrainWeb.createFetch({ brain });
 new OpenAI({ apiKey: 'unused', dangerouslyAllowBrowser: true, fetch: f });</code></pre>
             <table>
                 <tr><th>Family</th><th>Endpoints taken</th><th>Notes</th></tr>
-                <tr><td>OpenAI-compatible</td><td><code>.../chat/completions</code>, <code>.../embeddings</code>, <span class="pill">v3.5</span><code>.../images/generations</code></td><td>OpenAI, Grok (xAI), Groq, Mistral, DeepSeek, Together, OpenRouter, Perplexity, Fireworks, Azure OpenAI, Gemini&rsquo;s OpenAI layer and more. SSE streaming, vision input, float and base64 embeddings. Images: <code>b64_json</code>, or a <code>data:</code> URL for <code>response_format: 'url'</code>.</td></tr>
+                <tr><td>OpenAI-compatible</td><td><code>.../chat/completions</code>, <code>.../embeddings</code>, <code>.../images/generations</code></td><td>OpenAI, Grok (xAI), Groq, Mistral, DeepSeek, Together, OpenRouter, Perplexity, Fireworks, Azure OpenAI, Gemini&rsquo;s OpenAI layer and more. SSE streaming, vision input, float and base64 embeddings. Images: <code>b64_json</code>, or a <code>data:</code> URL for <code>response_format: 'url'</code>.</td></tr>
                 <tr><td>Anthropic</td><td><code>/v1/messages</code>, <code>/v1/messages/count_tokens</code></td><td>Named SSE events, images, token counting.</td></tr>
-                <tr><td>OpenAI Responses (v3.2)</td><td><code>.../responses</code></td><td>Named SSE events, images, function tools (with <code>tools: 'emulate'</code>), reasoning items, <code>previous_response_id</code> from an in-memory store (last 100 responses of the page).</td></tr>
-                <tr><td>Ollama native (v3.2)</td><td><code>/api/chat</code>, <code>/api/generate</code>, <code>/api/embed</code>, <code>/api/embeddings</code>, <code>/api/show</code>; GET <code>/api/tags</code>, <code>/api/version</code>, <code>/api/ps</code></td><td>On <code>localhost:11434</code> with <code>ollama: true</code> (or <code>baseUrls</code>), and <code>ollama.com</code>. NDJSON streaming, on by default like Ollama.</td></tr>
+                <tr><td>OpenAI Responses</td><td><code>.../responses</code></td><td>Named SSE events, images, function tools (with <code>tools: 'emulate'</code>), reasoning items, <code>previous_response_id</code> from an in-memory store (last 100 responses of the page).</td></tr>
+                <tr><td>Ollama native</td><td><code>/api/chat</code>, <code>/api/generate</code>, <code>/api/embed</code>, <code>/api/embeddings</code>, <code>/api/show</code>; GET <code>/api/tags</code>, <code>/api/version</code>, <code>/api/ps</code></td><td>On <code>localhost:11434</code> with <code>ollama: true</code> (or <code>baseUrls</code>), and <code>ollama.com</code>. NDJSON streaming, on by default like Ollama.</td></tr>
                 <tr><td>Gemini / Vertex</td><td><code>:generateContent</code>, <code>:streamGenerateContent</code>, <code>:countTokens</code>, <code>:embedContent</code>, <code>:batchEmbedContents</code></td><td>SSE and the legacy JSON array stream, <code>inlineData</code> images.</td></tr>
             </table>
             <ul>
                 <li><strong>What it returns:</strong> <code>const patch = BringYourOwnBrainWeb.patchFetch({ brain })</code>. <code>patch.restore()</code> puts the original <code>fetch</code> back, <code>patch.stats()</code> counts what was answered locally, and <code>patch.last()</code> describes the last call it took.</li>
                 <li><strong>Detection:</strong> known hosts and your <code>baseUrls</code> first. Unknown hosts are only taken with <code>interceptUnknown: true</code> (plus <code>includeLocal: true</code> for <code>localhost</code>/LAN). Everything else goes to the real network untouched. <code>BringYourOwnBrainWeb.detectProvider({ url, method, body })</code> shows what would happen.</li>
                 <li><strong>Routing:</strong> cloud model names (<code>gpt-4o</code>, <code>claude-...</code>) map to a role (default <code>text-generation</code>) unless a local model has exactly that id or a <code>modelMap</code> rule says otherwise. Other options: <code>providers</code>, <code>excludeHosts</code>, <code>role</code>, <code>minContext</code>, <code>priority</code>, <code>echoModel</code>, <code>connectTimeoutMs</code>, <code>onIntercept(info)</code>, <code>match(url, init)</code>.</li>
-                <li><strong>v3.2 options:</strong> <code>tools: 'emulate'</code>; <code>reasoning: 'separate'</code> (default) | <code>'strip'</code> | <code>'inline'</code>; <code>ollama: true</code>; <code>models: 'local'</code> (default; <code>'passthrough'</code> sends listings to the network); <code>defaultMaxTokens</code>; <code>ollamaVersion</code>.</li>
-                <li><strong>Model listings (v3.2):</strong> <code>GET .../models</code> (OpenAI, Anthropic, Gemini shapes) and Ollama <code>/api/tags</code> are answered locally at once, even before the player connects: <code>byob-local</code> plus the models that would serve text and embeddings.</li>
+                <li><strong>More options:</strong> <code>tools: 'emulate'</code>; <code>reasoning: 'separate'</code> (default) | <code>'strip'</code> | <code>'inline'</code>; <code>ollama: true</code>; <code>models: 'local'</code> (default; <code>'passthrough'</code> sends listings to the network); <code>defaultMaxTokens</code>; <code>ollamaVersion</code>.</li>
+                <li><strong>Model listings:</strong> <code>GET .../models</code> (OpenAI, Anthropic, Gemini shapes) and Ollama <code>/api/tags</code> are answered locally at once, even before the player connects: <code>byob-local</code> plus the models that would serve text and embeddings.</li>
                 <li><strong>Handled:</strong> system prompts, multi-turn history, token limits, <code>temperature</code>, stop sequences, abort signals, embeddings, vision.</li>
-                <li><strong>Images (v3.5):</strong> <code>openai.images.generate({ prompt, size, n })</code> is answered by the local <code>image-generation</code> role. <code>size</code> is <code>'WxH'</code> (64&ndash;2048 per side) or <code>'auto'</code>; <code>n</code> is 1&ndash;4. Local extras <code>seed</code>, <code>steps</code>, <code>negative_prompt</code>, <code>cfg_scale</code> are passed to the model; <code>quality</code> and <code>style</code> are ignored. <code>response_format: 'url'</code> returns a <code>data:</code> URL (nothing is hosted or written to disk). A malformed image request gets a local 400, never a send to the cloud. <code>/images/edits</code> is not taken.</li>
+                <li><strong>Images:</strong> <code>openai.images.generate({ prompt, size, n })</code> is answered by the local <code>image-generation</code> role. <code>size</code> is <code>'WxH'</code> (64&ndash;2048 per side) or <code>'auto'</code>; <code>n</code> is 1&ndash;4. Local extras <code>seed</code>, <code>steps</code>, <code>negative_prompt</code>, <code>cfg_scale</code> are passed to the model; <code>quality</code> and <code>style</code> are ignored. <code>response_format: 'url'</code> returns a <code>data:</code> URL (nothing is hosted or written to disk). A malformed image request gets a local 400, never a send to the cloud. <code>/images/edits</code> is not taken.</li>
             </ul>
             <pre><code>BringYourOwnBrainWeb.patchFetch({ brain });
 const r = await openai.images.generate({ model: 'gpt-image-1', prompt: 'a lighthouse at dusk', size: '512x512' });
 img.src = 'data:image/png;base64,' + r.data[0].b64_json;      // the app's own code, unchanged</code></pre>
-            <h3>Tool calling (v3.2, opt-in)</h3>
+            <h3>Tool calling (opt-in)</h3>
             <p>Local models have no tool API, so with <code>tools: 'emulate'</code> patchFetch offers the app&rsquo;s tools to the model in its system prompt (the Hermes / Qwen <code>&lt;tool_call&gt;</code> format that Qwen 2.5 / 3 are trained on), writes earlier calls and results back in the same format, and parses the reply into each provider&rsquo;s own shape: OpenAI <code>tool_calls</code>, Anthropic <code>tool_use</code> blocks, Gemini <code>functionCall</code> parts, Responses <code>function_call</code> items, Ollama <code>tool_calls</code>, streamed the way each provider streams them. <code>tool_choice</code> and parallel-call settings are honoured. A reply that does not parse, or names a tool the app did not offer, comes back as plain text; nothing is invented. Small models (0.5B&ndash;3B) often answer in text instead of calling.</p>
-            <h3>Reasoning (v3.2, on by default)</h3>
+            <h3>Reasoning (on by default)</h3>
             <p>Thinking models write <code>&lt;think&gt;&hellip;&lt;/think&gt;</code>. patchFetch keeps it out of the answer and returns it where each API expects it: OpenAI <code>reasoning_content</code>, Anthropic <code>thinking</code> blocks (only when the request enabled thinking), Gemini <code>thought</code> parts (only with <code>includeThoughts</code>), Responses <code>reasoning</code> items, Ollama <code>thinking</code> (only with <code>think: true</code>).</p>
             <div class="callout danger">
                 <h4>What a local model cannot do</h4>
@@ -1008,7 +1058,7 @@ img.src = 'data:image/png;base64,' + r.data[0].b64_json;      // the app's own c
                     <li><strong>Without <code>tools: 'emulate'</code></strong>, tools / function calling get a clean provider-style HTTP 400 (the message points at <code>tools: 'emulate'</code>). <strong>Hosted tools</strong> (OpenAI <code>web_search</code>, Anthropic server tools, Gemini <code>googleSearch</code>, ...) cannot run locally in any mode. Audio, video or PDF input: HTTP 400. <code>onUnsupported: 'ignore'</code> drops them and answers in plain text.</li>
                     <li><strong>JSON mode and JSON schema</strong> are prompted, best effort, not guaranteed. Tool calls are not grammar-constrained.</li>
                     <li><code>top_p</code>, <code>top_k</code>, penalties, <code>seed</code>, <code>n&gt;1</code> are ignored.</li>
-                    <li><strong>Model installing (v3.3):</strong> when the call started an automatic install, the app gets a retryable <strong>HTTP 503 with <code>Retry-After: 30</code></strong> (Anthropic: 529, code <code>model_installing</code>); cloud SDKs retry on their own.</li>
+                    <li><strong>Model installing:</strong> when the call started an automatic install, the app gets a retryable <strong>HTTP 503 with <code>Retry-After: 30</code></strong> (Anthropic: 529, code <code>model_installing</code>); cloud SDKs retry on their own.</li>
                 </ul>
             </div>
             <div class="callout success">
@@ -1020,7 +1070,7 @@ img.src = 'data:image/png;base64,' + r.data[0].b64_json;      // the app's own c
                     <li>Responses API state is kept in memory for the page only; nothing is written to disk.</li>
                 </ul>
             </div>
-            <p>Call <code>patchFetch</code> before creating an SDK that captures <code>fetch</code> when it loads, or use <code>createFetch</code>. Behaviour changes since v3.1: model listings are answered locally; <code>&lt;think&gt;</code> text is no longer part of the answer; the 503 <code>model_installing</code> answer; (v3.5) <code>/images/generations</code> is answered locally. Still fallback first: when a patched call fails, show your scripted line.</p>
+            <p>Call <code>patchFetch</code> before creating an SDK that captures <code>fetch</code> when it loads, or use <code>createFetch</code>. Still fallback first: when a patched call fails, show your scripted line.</p>
         </section>
 
         <section id="server">
@@ -1032,12 +1082,12 @@ img.src = 'data:image/png;base64,' + r.data[0].b64_json;      // the app's own c
                 <tr><td>Anthropic SDKs</td><td><code>/v1/messages</code>, <code>/v1/messages/count_tokens</code></td><td>Passed through (llama-server implements them).</td></tr>
                 <tr><td>OpenAI Responses</td><td><code>/v1/responses</code></td><td>Translated: JSON and SSE events, function tools, reasoning items, <code>previous_response_id</code> (last 100, in memory).</td></tr>
                 <tr><td>Ollama clients</td><td><code>/api/chat</code>, <code>/api/generate</code>, <code>/api/embed</code>, <code>/api/embeddings</code>, <code>/api/show</code>, <code>/api/tags</code>, <code>/api/version</code>, <code>/api/ps</code></td><td>Translated; NDJSON streaming by default, tools, <code>think</code>, images.</td></tr>
-                <tr><td><span class="pill">v3.5</span>OpenAI image clients</td><td><code>/v1/images/generations</code></td><td>With <code>--image-model &lt;id&gt;</code>: a private <code>sd-server</code> on 127.0.0.1. Returns <code>b64_json</code> or a <code>data:</code> URL; never writes a file. Without an image model: 503 <code>image_model_not_loaded</code>.</td></tr>
+                <tr><td>OpenAI image clients</td><td><code>/v1/images/generations</code></td><td>With <code>--image-model &lt;id&gt;</code>: a private <code>sd-server</code> on 127.0.0.1. Returns <code>b64_json</code> or a <code>data:</code> URL; never writes a file. Without an image model: 503 <code>image_model_not_loaded</code>.</td></tr>
             </table>
             <pre><code># the player (or you, on your own machine)
 byob-native models                       # ids of the GGUF models in the shared folder
 byob-native serve --model &lt;id&gt; --save    # 127.0.0.1:11435
-byob-native serve --model &lt;id&gt; --image-model &lt;sd gguf id&gt;   # v3.5: + /v1/images/generations (needs sd-server next to byob-native)
+byob-native serve --model &lt;id&gt; --image-model &lt;sd gguf id&gt;   # also /v1/images/generations (needs sd-server next to byob-native)
 byob-native token                        # the API token programs must send
 byob-native openclaw-config              # a provider block to merge into ~/.openclaw/openclaw.json
 byob-native env                          # OPENAI_BASE_URL / ANTHROPIC_BASE_URL / OLLAMA_HOST lines
@@ -1060,15 +1110,15 @@ export OPENAI_API_KEY=&lt;token&gt;              # Bearer or x-api-key; any mode
             <h2>20. Verified vs Not Verified</h2>
             <p>Say these honestly in anything you build or write for others.</p>
             <ul>
-                <li><strong>Verified by automated tests:</strong> scheduler parity with v2 (priorities, preemption, caps), role resolution, hot-model eviction, the router and hub, the service-worker logic, the SDK, patchFetch detection and wire formats as written from the provider APIs (including tools, reasoning, Responses and Ollama), privacy rules, the C++ host protocol, and the local API server and its llama-server backend against a fake llama-server that follows llama-server&rsquo;s documented API.</li>
-                <li><strong>Verified in a real browser (v3.4+):</strong> the extension loaded in headless Chrome: its service worker, storage, security policy and all manager tabs, the feed, and the install wiring, with network requests answered by the tests.</li>
-                <li><strong>Verified by automated tests (v3.5):</strong> image generation end to end from the extension through the real compiled companion to a fake <code>sd-server</code> that returns real PNGs (including images larger than Chromium&rsquo;s 1 MB message limit, sent in 512 KB pieces); <code>/v1/images/generations</code> in patchFetch and the local server; the music role&rsquo;s routing and result shaping; <code>getCapabilities()</code> in extension, website-hub, not-connected and older-extension modes; the licence guard; the translated interface in a real browser.</li>
-                <li><strong>Not covered by the automated tests:</strong> real WebGPU inference and real model downloads in Chrome (chat was run by hand on real hardware, below); a real <code>llama-server</code>, model or GPU; (v3.5) a real <code>sd-server</code> and SD weights, real MusicGen output, vision through <code>run()</code>; real OpenClaw, ollama-js / ollama-python, and the official OpenAI, Anthropic and Gemini SDKs against patchFetch or the server (<code>tests/manual/providers.html</code> and <code>tools/agent-check.mjs</code> are those checks); the Windows and macOS paths.</li>
-                <li><strong>Verified in a real browser (v3.5, Dec 9&ndash;11):</strong> the one-tap first model (extension chat and connect box), the live receipt, the Hugging Face-only network policy; in the marketplace&rsquo;s own tests, an app loaded from a CDN through the runner inside a sandboxed cross-site frame, with the real extension connecting there.</li>
-                <li><strong>Run on real hardware (Dec 9, the project author&rsquo;s laptop and phone):</strong> chat on CPU and GPU, offline after the first download; the website hub on a phone; a v3.5 game connected to local AI. One laptop and one phone are not every device: please report how it goes on yours.</li>
-                <li><strong>Run on real hardware (Dec 15&ndash;16, the project author&rsquo;s PC):</strong> a local <code>file://</code> app, offline, with the extension&rsquo;s SDK copy loaded first; a local <code>file://</code> app online with the website SDK and the extension (the extension took over); an off-site app with the one-line SDK online (the website hub loaded, but its status stayed &ldquo;Cannot reach&rdquo;: the <code>file://</code> reply bug was fixed on Dec 17 and has not been re-tested on a PC).</li>
+                <li><strong>Verified by automated tests:</strong> the scheduler (priorities, preemption, caps), role resolution, hot-model eviction, the router and hub, the service-worker logic, the SDK, patchFetch detection and wire formats as written from the provider APIs (including tools, reasoning, Responses and Ollama), privacy rules, the C++ host protocol, and the local API server and its llama-server backend against a fake llama-server that follows llama-server&rsquo;s documented API.</li>
+                <li><strong>Verified in a real browser:</strong> the extension loaded in headless Chrome: its service worker, storage, security policy and all manager tabs, the feed, and the install wiring, with network requests answered by the tests.</li>
+                <li><strong>Verified by automated tests, images and music:</strong> image generation end to end from the extension through the real compiled companion to a fake <code>sd-server</code> that returns real PNGs (including images larger than Chromium&rsquo;s 1 MB message limit, sent in 512 KB pieces); <code>/v1/images/generations</code> in patchFetch and the local server; the music role&rsquo;s routing and result shaping; <code>getCapabilities()</code> in extension, website-hub, not-connected and older-extension modes; the licence guard; the translated interface in a real browser.</li>
+                <li><strong>Not covered by the automated tests:</strong> real WebGPU inference and real model downloads in Chrome (chat was run by hand on real hardware, below); a real <code>llama-server</code>, model or GPU; a real <code>sd-server</code> and SD weights, real MusicGen output, vision through <code>run()</code>; real OpenClaw, ollama-js / ollama-python, and the official OpenAI, Anthropic and Gemini SDKs against patchFetch or the server (<code>tests/manual/providers.html</code> and <code>tools/agent-check.mjs</code> are those checks); the Windows and macOS paths.</li>
+                <li><strong>Verified in a real browser (Dec 9&ndash;11, 2026):</strong> the one-tap first model (extension chat and connect box), the live receipt, the Hugging Face-only network policy; in the marketplace&rsquo;s own tests, an app loaded from a CDN through the runner inside a sandboxed cross-site frame, with the real extension connecting there.</li>
+                <li><strong>Run on real hardware (Dec 9, 2026, the project author&rsquo;s laptop and phone):</strong> chat on CPU and GPU, offline after the first download; the website hub on a phone; a game connected to local AI. One laptop and one phone are not every device: please report how it goes on yours.</li>
+                <li><strong>Run on real hardware (Dec 15&ndash;16, 2026, the project author&rsquo;s PC):</strong> a local <code>file://</code> app, offline, with the extension&rsquo;s SDK copy loaded first; a local <code>file://</code> app online with the website SDK and the extension (the extension took over); an off-site app with the one-line SDK online (the website hub loaded, but its status stayed &ldquo;Cannot reach&rdquo;: the <code>file://</code> reply bug was fixed on December 17 and has not been re-tested on a PC).</li>
                 <li><strong>Run on real hardware (Dec 27, 2026, an Android phone in Chrome, website hub, no extension):</strong> a published game reconnected, loaded the saved Qwen2.5 0.5B on the CPU and showed a generated line. The first words took about 7 seconds. Not tried yet on that phone: the two larger models. <strong>Not working:</strong> a local file opened from the phone&rsquo;s Files app.</li>
-                <li><strong>Verified in a real browser (Dec 17, headless Chrome, automated):</strong> a local <code>file://</code> page gets the extension&rsquo;s connect box and a sandboxed frame does not; the fixed website hub answers a <code>file://</code> page (the old one did not); the SDK&rsquo;s website-hub fallback when it was loaded from the extension. <strong>Not yet re-run on real hardware.</strong></li>
+                <li><strong>Verified in a real browser (Dec 17, 2026, headless Chrome, automated):</strong> a local <code>file://</code> page gets the extension&rsquo;s connect box and a sandboxed frame does not; the fixed website hub answers a <code>file://</code> page (the old one did not); the SDK&rsquo;s website-hub fallback when it was loaded from the extension. <strong>Not yet re-run on real hardware.</strong></li>
                 <li>Until you have run the AI path against a real connected brain, do not claim it works (rule 6).</li>
             </ul>
         </section>
@@ -1113,7 +1163,7 @@ async function checkNeeds() {                         // call after onState repo
                     : (n.recommended &amp;&amp; n.recommended[0] ? 'suggested: ' + n.recommended[0].name : n.code);
     showNeedRow(n.role, n.ok, note);                  // your UI, textContent only
   });
-  if (typeof brain.getCapabilities === 'function') caps = await brain.getCapabilities();   // v3.5 SDK
+  if (typeof brain.getCapabilities === 'function') caps = await brain.getCapabilities(); 
 }</code></pre>
 
             <h3>B. The brief: a tiny prompt, a fixed template, field-by-field fallback</h3>
@@ -1169,7 +1219,7 @@ async function checkNeeds() {                         // call after onState repo
 }</code></pre>
 
             <h3>E. Music: synthesise it</h3>
-            <p>A pad, an arpeggio and a kick from WebAudio oscillators take a few lines, cost nothing, and have no licence strings. The <code>music</code> role exists (v3.5), but MusicGen&rsquo;s weights are non-commercial and take a while on a CPU; offer it as an extra if you like, never as the only path.</p>
+            <p>A pad, an arpeggio and a kick from WebAudio oscillators take a few lines, cost nothing, and have no licence strings. The <code>music</code> role exists, but MusicGen&rsquo;s weights are non-commercial and take a while on a CPU; offer it as an extra if you like, never as the only path.</p>
 
             <h3>F. Play and export</h3>
             <pre><code>// draw every frame from fixed code fed only validated data (pan / zoom over the frame, caption, title card)
