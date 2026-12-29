@@ -184,7 +184,7 @@
         <p>This guide covers the postMessage protocol, how the engine schedules requests, how to implement a client or hub, and the habits that keep a game responsive while a local model thinks.</p>
             <p><strong>Versions:</strong> this guide documents <strong>SDK v3.5.0</strong> (browser extension 0.3.5). It is a drop-in superset of v2: every v2 method, option, alias (<code>ask</code>, <code>generate</code>, <code>prompt</code>), the seven-message protocol, the priority queue and the Starter Block behave exactly as before.</p>
             <ul>
-                <li><strong>Script URL:</strong> <code>byob-web-sdk-v2.js</code> always serves the <em>current release</em> of the SDK (3.5.0 today: &ldquo;v2&rdquo; is the file name, not the version), so existing pages upgrade without edits. The <a href="#setup">Starter Block</a> loads it in two lines: first the copy inside the Free Artificial Intelligence&trade; extension (<code>chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js</code>, so the app also works offline), then the official URL, which is skipped when the first line loaded. Each release also has a pinned name (<code>byob-web-sdk-v3.5.js</code>); <code>-v3.1.js</code> to <code>-v3.4.js</code> stay available, frozen. The original <code>byob-web-sdk.js</code> (v1) still works, but new projects should use the v2 URL.</li>
+                <li><strong>Script URL:</strong> <code>byob-web-sdk-v2.js</code> always serves the <em>current release</em> of the SDK (3.5.0 today: &ldquo;v2&rdquo; is the file name, not the version), so existing pages upgrade without edits. The <a href="#setup">Starter Block</a> loads it in two lines: first the copy inside the Free Artificial Intelligence&trade; extension (<code>chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v2.js</code>, so the app also works offline), then the official URL, which is skipped when the first line loaded. If you need a file that won&rsquo;t change under you, this release also has a pinned name: <code>byob-web-sdk-v3.5.js</code>.</li>
                 <li><strong>Where each new feature lives:</strong> roles, models and result shapes come from the <strong>player&rsquo;s extension</strong>. So <code>run(prompt, { role: 'image-generation' })</code> works with any v3 SDK as soon as the player has extension 0.3.5. Only <code>getCapabilities()</code> needs the v3.5 SDK file itself; check <code>typeof brain.getCapabilities === 'function'</code> before calling it.</li>
                 <li>Everything added since v2 is optional: see <a href="#v31">What&rsquo;s New</a>. Programs that are not web pages (Node, Python, CLI tools, agents such as OpenClaw) use the <a href="#server">local API server</a> instead of the SDK.</li>
             </ul>
@@ -257,7 +257,7 @@
     brain = new BringYourOwnBrainWeb({
       container: document.getElementById('ai-connector'),
       width: '220px', height: '44px',
-      onState: function (state, message) {      // 'idle' | 'ready' | 'error'
+      onState: function (state, message) {      // 'idle' | 'ready' | 'error' | 'denied'
         byobHeard = true; byobState = state; byobMsg = (state === 'error') ? (message || 'error') : '';
         showStatus();
       }
@@ -266,11 +266,11 @@
   }
   setTimeout(function () {                      // hub never answered: offline, blocked or wrong URL
     if (!byobHeard) { byobMsg = brain ? 'Cannot reach bringyourownbrain.org' : 'AI SDK failed to load'; showStatus(); }
-  }, 6000);
+  }, 16000);
   showStatus();
   // === BYOB SDK END ===
 &lt;/script&gt;</code></pre>
-            <p>Prefer the <code>BringYourOwnBrainWebV2</code> global if your page might also load the v1 SDK: v2 always defines it, but only claims the plain <code>BringYourOwnBrainWeb</code> name when v1 is absent. Never load both.</p>
+            <p>The status text waits 16 seconds before it says the hub can&rsquo;t be reached, because the SDK keeps trying to connect for about 15. On slow mobile data the hub can need most of that time.</p>
         </section>
 
         <section id="how">
@@ -286,13 +286,13 @@ Node / Python / CLI / agents --HTTP--&gt; local API server (byob-native serve, 1
                 <li><strong>Choosing a hub.</strong> <code>await brain.mount()</code> first probes for the extension (a <code>fetch</code> of <code>chrome-extension://ID/web/ping.txt</code>, 400 ms timeout per ID). Found: the extension hub is used (offline capable, shared models). Not found, or the page&rsquo;s CSP blocks the probe: the website hub is used. <code>brain.mode</code> (<code>'extension'</code> | <code>'web'</code>) is only final after <code>mount()</code> resolves.</li>
                 <li><strong><code>mount()</code> is async.</strong> <code>brain.iframe</code> does not exist until the probe finishes (up to ~0.4 s). Calling <code>connect()</code> or <code>open()</code> before it resolves starts a second mount: without a container you get two iframes (two buttons); with a container the first iframe is thrown away and rebuilt. Call <code>mount()</code> once; <code>await</code> it if you need the iframe or mode.</li>
                 <li><strong>The SDK owns the container.</strong> It empties <code>container</code> (<code>innerHTML = ''</code>) and puts the iframe in it. With no <code>container</code> the iframe floats bottom-right. If the browser is offline and the extension is absent, no iframe is created: the container shows a short warning and <code>onState('error', 'Needs extension for offline use.')</code> fires.</li>
-                <li><strong>Handshake.</strong> The SDK sends <code>BYOB_HELLO</code> every 100 ms (about 5 s) until the hub sends any message. After that it stops. There is no further retry: do not re-mount.</li>
-                <li><strong>Origins are checked both ways.</strong> The SDK ignores messages whose <code>source</code> is not its iframe or whose <code>origin</code> is not the hub&rsquo;s. The hub accepts a parent on <code>http(s)</code> or on a <code>file://</code> page (origin <code>'null'</code>, replied to with target <code>'*'</code>).</li>
-                <li><strong>Functions cannot cross postMessage.</strong> The SDK removes <code>onChunk</code> from <code>options</code> before sending. Do not put other functions or non-cloneable values in <code>options</code>.</li>
+                <li><strong>Handshake.</strong> The SDK sends <code>BYOB_HELLO</code> every 100 ms, for about 15 s, until the hub sends any message. After that it stops. There is no further retry: do not re-mount.</li>
+                <li><strong>Origins are checked both ways.</strong> The SDK ignores messages whose <code>source</code> is not its iframe or whose <code>origin</code> is not the hub&rsquo;s. The hub accepts a parent on <code>http(s)</code> or on a <code>file://</code> page (origin <code>'null'</code>, replied to with target <code>'*'</code>). <strong>Known problem:</strong> on Android, a page opened from the Files app has a <code>content://</code> address and can&rsquo;t connect yet. Put the page on a website to test it on a phone.</li>
+                <li><strong>Functions cannot cross postMessage.</strong> The SDK removes <code>onChunk</code> and <code>onDone</code> from <code>options</code> before sending. Do not put other functions or non-cloneable values in <code>options</code>.</li>
                 <li><strong>Chunks are deltas.</strong> <code>onChunk(text)</code> gets only new text. A per-request <code>onChunk</code> beats the shared <code>brain.onChunk</code>; with more than one request in flight, always pass it per request.</li>
                 <li><strong><code>onState</code> runs synchronously inside the SDK&rsquo;s message handler.</strong> Keep it short and never let it throw.</li>
                 <li><strong>The connect UI expands the iframe full screen</strong> (<code>position: fixed; inset: 0; z-index: 2147483647</code>) and collapses it later. No ancestor of the container may use <code>transform</code>, <code>filter</code>, <code>perspective</code>, <code>contain</code> or <code>will-change</code> (the fixed overlay would be clipped), and none may be a low-<code>z-index</code> stacking context beneath your overlays. Start your own overlays <em>below</em> the connector.</li>
-                <li><strong>Loading.</strong> Load the SDK as a classic script with the two lines of the Starter Block: the extension&rsquo;s copy, then <code>bringyourownbrain.org</code>. Loading it twice is harmless (the second copy exits). The website hub is found next to the SDK file when it came from a web server; when it came from the extension (or a local file) the SDK uses <code>https://bringyourownbrain.org/connect-v2.html</code> (fixed Dec 17).</li>
+                <li><strong>Loading.</strong> Load the SDK as a classic script with the two lines of the Starter Block: the extension&rsquo;s copy, then <code>bringyourownbrain.org</code>. Loading it twice is harmless (the second copy exits). The website hub is found next to the SDK file when it came from a web server; when it came from the extension (or a local file) the SDK uses <code>https://bringyourownbrain.org/connect-v2.html</code>.</li>
             </ul>
         </section>
 
@@ -304,14 +304,14 @@ Node / Python / CLI / agents --HTTP--&gt; local API server (byob-native serve, 1
                 <tr><th>type</th><th>fields</th><th>meaning</th></tr>
                 <tr><td>BYOB_HELLO</td><td>&mdash;</td><td>&ldquo;Are you there?&rdquo; Sent every 100 ms until the hub replies. The hub records the sender&rsquo;s origin and must answer; repeats must be harmless.</td></tr>
                 <tr><td>BYOB_OPEN</td><td>&mdash;</td><td>Start the connect flow now (<code>brain.open()</code>). Ignored if already expanded.</td></tr>
-                <tr><td>BYOB_CHAT</td><td><code>id</code>, <code>payload: { messages, ...options }</code></td><td>Start a generation. <code>id</code> is unique per request. <code>payload</code> is the options object minus <code>onChunk</code>.</td></tr>
+                <tr><td>BYOB_CHAT</td><td><code>id</code>, <code>payload: { messages, ...options }</code></td><td>Start a generation. <code>id</code> is unique per request. <code>payload</code> is the options object minus <code>onChunk</code> and <code>onDone</code>.</td></tr>
                 <tr><td>BYOB_CANCEL</td><td><code>id</code></td><td>Stop that request (running or queued). Unknown ids are ignored.</td></tr>
             </table>
             <h3>Hub &rarr; parent page</h3>
             <table>
                 <tr><th>type</th><th>fields</th><th>meaning</th></tr>
                 <tr><td>BYOB_STATE</td><td><code>state</code>, <code>message?</code></td><td><code>'idle'</code> not connected or user backed out &middot; <code>'ready'</code> engine running and this site approved &middot; <code>'error'</code> (see <code>message</code>) &middot; <code>'denied'</code> user declined the notice or the &ldquo;Allow this site?&rdquo; prompt. <code>'ready'</code> can revert to <code>'idle'</code> (for example &ldquo;Forget this site&rdquo;).</td></tr>
-                <tr><td>BYOB_UI</td><td><code>action</code></td><td><code>'expand'</code> (iframe should go full screen) or <code>'collapse'</code> (back to the compact button). The SDK does the resizing.</td></tr>
+                <tr><td>BYOB_UI</td><td><code>action</code></td><td><code>'expand'</code> (iframe should go full screen), <code>'collapse'</code> (back to the compact button), or <code>'banner'</code> (extension only: a slightly larger box with a short message; treat it like <code>'collapse'</code> if you don&rsquo;t support it). The SDK does the resizing.</td></tr>
                 <tr><td>BYOB_STREAM_EVENT</td><td><code>streamId</code>, <code>eventType</code>, <code>text</code></td><td><code>CHUNK</code> (<code>text</code> = new text only) &middot; <code>DONE</code> &middot; <code>ERROR</code> (<code>text</code> = message) &middot; <code>CANCELLED</code> (<code>text</code> = reason: <code>'cancelled'</code>, <code>'preempted'</code> or <code>'dropped'</code>).</td></tr>
             </table>
             <h3>Rules (what a conforming hub and client must do)</h3>
@@ -325,32 +325,35 @@ Node / Python / CLI / agents --HTTP--&gt; local API server (byob-native serve, 1
             <h3>Typical sequence</h3>
             <pre><code>SDK:  mount() -&gt; probe extension -&gt; create iframe -&gt; BYOB_HELLO (every 100 ms)
 Hub:  BYOB_UI collapse, BYOB_STATE idle|ready        (approved site: engine starts itself, then 'ready')
-User: clicks button -&gt; Hub: BYOB_UI expand -&gt; 18+ notice -&gt; "Allow this site?" -&gt; (v3.5) no model yet: Allow also starts the
-      download of the model that fits the device, with a "Choose a different model" link -&gt; BYOB_STATE ready -&gt; BYOB_UI collapse
+User: clicks button -&gt; Hub: BYOB_UI expand -&gt; 18+ notice -&gt; "Allow this site?" -&gt; then
+        extension:   no model yet? Allow also downloads the one that fits the device ("Choose a different model" link)
+        website hub: what happens next -&gt; allow storage access -&gt; choose one of three models -&gt; download
+      -&gt; BYOB_STATE ready -&gt; BYOB_UI collapse
 Game: chat() -&gt; BYOB_CHAT {id}      Hub: CHUNK, CHUNK, ... DONE   (or ERROR / CANCELLED)
 Game: p.cancel() -&gt; BYOB_CANCEL {id}   Hub: CANCELLED 'cancelled'</code></pre>
         </section>
 
         <section id="engine">
             <h2>4. Engine Behaviour (what happens behind the hub)</h2>
-            <p>Verified in the extension source. These are hard facts you can design around.</p>
+            <p>Checked against the source of the extension and the website hub. Where the two differ, the table says so.</p>
             <table>
                 <tr><th>Topic</th><th>Behaviour</th></tr>
                 <tr><td>Concurrency</td><td>One model on one device: <strong>one generation at a time.</strong> Everything else waits in a queue.</td></tr>
                 <tr><td>Priorities</td><td><code>'low'</code>=1, <code>'normal'</code>=2 (default), <code>'high'</code>=3 (a number 1&ndash;3 also works). A higher-priority request <strong>preempts</strong> a running lower one (it ends with <code>CANCELLED 'preempted'</code>). Within the queue, higher priority goes first, then oldest first.</td></tr>
                 <tr><td>Queue caps</td><td>Per priority by default: low 2, normal 4, high 12 (with the extension the player can change them). Beyond the cap the <strong>oldest waiting</strong> request of that priority is dropped (<code>CANCELLED 'dropped'</code>). Spamming requests silently discards your older ones.</td></tr>
-                <tr><td>Limits</td><td>Only the <strong>last 64 messages</strong> are used; each message is cut at <strong>32,000 characters</strong>; <code>max_tokens</code> is capped at <strong>1,024</strong> and defaults to <strong>120</strong> if omitted; <code>temperature</code> defaults to 0.7.</td></tr>
-                <tr><td>Safety text</td><td>A short generic safety paragraph is appended to your system message (the player can turn this off). Budget a few dozen tokens for it; it does not forbid in-character insults.</td></tr>
+                <tr><td>Limits</td><td><code>max_tokens</code> defaults to <strong>120</strong> if omitted, and <code>temperature</code> to 0.7. <strong>Website hub:</strong> <code>max_tokens</code> is capped at <strong>1,024</strong>. <strong>Extension:</strong> there is no fixed cap; the model&rsquo;s context window and the player&rsquo;s own settings are the limits. A prompt that doesn&rsquo;t fit is refused with <code>context_exceeded</code>, never shortened silently, unless trimming is on. Messages are not cut for you, so send only what the model needs.</td></tr>
+                <tr><td>Safety text</td><td><strong>Extension only.</strong> A short generic safety paragraph is appended to your system message (the player can turn this off). Budget a few dozen tokens for it; it does not forbid in-character insults.</td></tr>
                 <tr><td>Roles</td><td><code>developer</code> maps to <code>system</code>, <code>model</code> to <code>assistant</code>, anything unknown to <code>user</code>.</td></tr>
-                <tr><td>Slow starts</td><td>If the engine slept (idle about 10 min) the next request wakes it first. If the engine does not accept a request within <strong>8 s</strong> the hub sends <code>ERROR 'The local AI engine did not respond. Try again.'</code> Use generous timeouts and always have a fallback.</td></tr>
+                <tr><td>Slow starts</td><td><strong>Website hub:</strong> the saved model is loaded again on every page visit, so the first reply takes longer. <strong>Extension:</strong> if the engine slept (idle 10 minutes by default) the next request wakes it first, and if it does not accept a request within <strong>8 s</strong> the hub sends <code>ERROR 'The local AI engine did not respond. Try again.'</code> Use generous timeouts and always have a fallback.</td></tr>
                 <tr><td>Tab closed</td><td>Closing the game tab cancels its running request.</td></tr>
                 <tr><td>Approval</td><td>Per site (origin; <code>file://</code> pages are stored as <code>'file://'</code>). An approved site starts the engine silently; a new site must go through the notice and consent first.</td></tr>
                 <tr><td>Two engines (v3)</td><td>With the extension, a router in the service worker sits in front of the <strong>Browser engine</strong> (always present; the default and the fallback) and the optional <strong>Native Companion</strong> (since v3.3 it runs llama.cpp&rsquo;s prebuilt <code>llama-server</code>, with the model&rsquo;s own chat template and a prompt cache, so a re-sent long prefix is not processed again). The queue, priorities, preemption, caps, limits and the 8 s acceptance rule above are identical for both. If the companion is not installed, not allowed or stops, the browser engine serves the call silently. If the companion dies mid-stream, that one call ends with an error (a half-finished answer is never silently restarted) and the next call is fine.</td></tr>
                 <tr><td>Routing (v3)</td><td>A call with no routing options uses the model the player chose, exactly as in v2. A call that names a <code>role</code> or <code>model</code> is resolved across both catalogs; if the chosen model is too small for <code>minContext</code> the router falls back to the best qualifying one. A few models stay loaded (&ldquo;hot&rdquo;, least recently used is evicted) within the player&rsquo;s memory allotment. The player controls all of this; an app can only ask.</td></tr>
                 <tr><td>Automatic installs (v3.3)</td><td>Off by default; the player turns on &ldquo;Automatically manage model installs&rdquo;. Then an approved site that asks for a role with no model installed gets a curated default: it installs silently with progress in the connect box up to the player&rsquo;s size limit (no practical limit by default; the player can lower it or set 0 to always be asked), restricted licences always need one click, and nothing downloads without 2.5&times; the space free. The call that triggered it still fails at once (<code>no_model_for_role</code> with <code>err.installing === true</code>); your scripted line runs and a later call finds the model. Pages can only name a role, never a download.</td></tr>
-                <tr><td>Default model (v3.5)</td><td>Qwen3 1.7B on computers with WebGPU; Qwen2.5 0.5B without WebGPU. In the Chrome Web Store version, GPU models that run in the browser (WebLLM/MLC) are the bundled built-ins (their engine code ships inside the extension, so it runs no downloaded code). Players can still add any ONNX model from Hugging Face, which also runs on the GPU, and any GGUF model through the Native Companion for bigger models. Every build loads a WebLLM model only when its engine library is bundled (a source build can also load a custom model whose library is hosted on Hugging Face); otherwise the ONNX or GGUF version is the way. <strong>First run:</strong> no player needs the extension&rsquo;s Models tab. &ldquo;Allow&rdquo; in your connect box (or the first message in the extension&rsquo;s own chat) downloads that default model, with progress, then answers. The extension&rsquo;s network requests go only to Hugging Face.</td></tr>
-                <tr><td>Reasoning models (v3.5)</td><td>Qwen3 and similar models write a <code>&lt;think&gt;&hellip;&lt;/think&gt;</code> block first. With the extension, <code>chat()</code> hides it and switches thinking off where the model allows, unless the player turns on &ldquo;Show model thinking&rdquo;. Do not depend on seeing it. Native (GGUF) models load with a 32k context by default (the player&rsquo;s setting, never above the model&rsquo;s maximum, stepped down to fit the memory allotment); ask for more with <code>minContext</code>.</td></tr>
-                <tr><td>Privacy</td><td>Conversations are not stored; only local counters (tokens, bytes not re-downloaded) are kept for the player&rsquo;s receipt (v3.5: it updates live while replies stream).</td></tr>
+                <tr><td>Models on the website hub</td><td>The visitor picks one of three: Qwen2.5 0.5B (preselected), Qwen2.5 1.5B or Qwen3 1.7B. The hub uses the GPU when it can and the CPU otherwise. See <a href="#website-hub">the website hub</a>.</td></tr>
+                <tr><td>Default model in the extension</td><td>Qwen3 1.7B on computers with WebGPU; Qwen2.5 0.5B without WebGPU. In the Chrome Web Store version, GPU models that run in the browser (WebLLM/MLC) are the bundled built-ins (their engine code ships inside the extension, so it runs no downloaded code). Players can still add any ONNX model from Hugging Face, which also runs on the GPU, and any GGUF model through the Native Companion for bigger models. Every build loads a WebLLM model only when its engine library is bundled (a source build can also load a custom model whose library is hosted on Hugging Face); otherwise the ONNX or GGUF version is the way. <strong>First run:</strong> no player needs the extension&rsquo;s Models tab. &ldquo;Allow&rdquo; in your connect box (or the first message in the extension&rsquo;s own chat) downloads that default model, with progress, then answers. The extension&rsquo;s network requests go only to Hugging Face.</td></tr>
+                <tr><td>Reasoning models (v3.5)</td><td>Qwen3 and similar models write a <code>&lt;think&gt;&hellip;&lt;/think&gt;</code> block first. Both hubs hide it from <code>chat()</code> and switch thinking off where the model allows. With the extension, the player can turn on &ldquo;Show model thinking&rdquo;. Do not depend on seeing it. Native (GGUF) models load with a 32k context by default (the player&rsquo;s setting, never above the model&rsquo;s maximum, stepped down to fit the memory allotment); ask for more with <code>minContext</code>.</td></tr>
+                <tr><td>Privacy</td><td>The website hub downloads model files from Hugging Face and its engine code from jsDelivr and GitHub; prompts are not sent to them. Conversations are not stored; only local counters (tokens, bytes not re-downloaded) are kept for the player&rsquo;s receipt (v3.5: it updates live while replies stream).</td></tr>
             </table>
         </section>
 
@@ -371,7 +374,7 @@ addEventListener('message', (e) =&gt; {
 
 let tries = 0;
 const hello = setInterval(() =&gt; {                                         // handshake: repeat until the hub answers
-  if (heard || tries++ &gt; 50) return clearInterval(hello);
+  if (heard || tries++ &gt; 150) return clearInterval(hello);
   frame.contentWindow &amp;&amp; frame.contentWindow.postMessage({ type: 'BYOB_HELLO' }, ORIGIN);
 }, 100);
 
@@ -453,14 +456,14 @@ function createSpeaker(el, getMessages, fallbackLines, opts) {
 
         <section id="non-blocking">
             <h2>7. The Safe Request Wrapper</h2>
-            <p>Do not just <code>await brain.chat()</code>. Instead, wrap requests with a <code>Promise.race</code> timeout so your game doesn't hang if the user's GPU is overloaded.</p>
+            <p>Do not just <code>await brain.chat()</code>. Instead, wrap requests with a <code>Promise.race</code> timeout so your game doesn't hang if the user's device is slow. The first words can take many seconds on a phone or a computer without a GPU, so don&rsquo;t set this too low. If you support those, use the <a href="#tips">T5 watchdog</a> instead: it lets a slow but steady reply finish.</p>
             <pre><code>/**
  * Safe, cancellable wrapper for AI requests.
  * @param {Array} msgs - Messages array
  * @param {Object} opts - BYOB options (priority, max_tokens, etc)
  * @param {Number} timeoutMs - Max time to wait before bailing
  */
-function askBrainSafe(msgs, opts, timeoutMs = 8000) {
+function askBrainSafe(msgs, opts, timeoutMs = 20000) {
     const result = { cancel: () =&gt; {}, promise: null };
     
     try {
@@ -523,16 +526,17 @@ function chatWithNPC(npc, text) {
         currentAiTask.cancel(); 
     }
 
-    currentAiTask = askBrainSafe([...], { priority: 'high' }, 5000);
+    const task = askBrainSafe([...], { priority: 'high', max_tokens: 60 }, 20000);
+    currentAiTask = task;
 
-    currentAiTask.promise
+    task.promise
         .then(reply =&gt; npc.say(reply))
         .catch(err =&gt; {
             // Handle timeout or manual cancellation gracefully
-            if (err.cancelled) return; 
+            if (err.cancelled) return;
             npc.say("I lost my train of thought..."); // Fallback!
         })
-        .finally(() =&gt; currentAiTask = null);
+        .finally(() =&gt; { if (currentAiTask === task) currentAiTask = null; }); // a newer request may have replaced this one
 }
 
 // When the player triggers combat:
@@ -590,7 +594,9 @@ function streamInto(el, msgs, opts, onDone) {
             <h2>11. Pre-cooking & Caching (The Ambient Secret)</h2>
             <p>Don't generate ambient idle lines on the fly. When the game engine detects the player is idle, use <code>low</code> priority to "pre-cook" lines and store them in an array. When an NPC needs to speak idly, pop a line from the array instantly.</p>
             
-            <pre><code>// Run this inside your game tick/loop:
+            <pre><code>let isAiBusy = false;
+
+// Run this inside your game tick/loop:
 function ambientTick() {
     // Only generate if we aren't busy and the player hasn't done anything recently
     if (isAiBusy || playerIsActive) return;
@@ -599,18 +605,21 @@ function ambientTick() {
     if (idleNPCs.length &gt; 0) {
         const target = idleNPCs[0];
         
-        // Generate a line in the background
+        // Generate a line in the background, one at a time
+        isAiBusy = true;
         const task = askBrainSafe(
             [{role: 'system', content: 'Generate a short idle thought.'}], 
-            { priority: 'low' }, 
-            12000 // give it plenty of time
+            { priority: 'low', max_tokens: 30 },
+            60000 // background work can wait its turn
         );
 
-        task.promise.then(line =&gt; {
-            if (validateLine(line)) {
+        task.promise.then(raw =&gt; {
+            const line = cleanAiText(raw); // section 13
+            if (isValidLine(line)) {
                 target.dialogueCache.push(line); // Store for later!
             }
-        }).catch(() =&gt; { /* quietly fail */ });
+        }).catch(() =&gt; { /* quietly fail */ })
+          .finally(() =&gt; { isAiBusy = false; });
     }
 }
 
@@ -688,13 +697,13 @@ async function lineFromBrain(task) {
                 <tr><td>Start a request in the same tick as time-critical logic</td><td>Request setup can stall that tick</td><td><code>setTimeout(start, 1)</code> after rendering</td></tr>
                 <tr><td>Long few-shot prompts</td><td>Seconds of silence on CPU before the first token</td><td>About 100 tokens, one short example</td></tr>
                 <tr><td>Use <code>priority:'low'</code> for text the player is watching</td><td>Request is preempted or dropped</td><td><code>'normal'</code> or <code>'high'</code></td></tr>
-                <tr><td>Put functions (other than <code>onChunk</code>) in <code>options</code></td><td>postMessage cannot clone them</td><td>Plain JSON values only</td></tr>
+                <tr><td>Put functions (other than <code>onChunk</code>) in <code>options</code></td><td>postMessage cannot clone them</td><td>Plain JSON values only (<code>onDone</code> is also fine: the SDK keeps it on your side)</td></tr>
                 <tr><td>No timeout, no cancel when the scene changes</td><td>The player&rsquo;s GPU keeps generating text nobody sees</td><td><code>askBrainSafe()</code> plus <code>cancel()</code> when the context ends</td></tr>
                 <tr><td>Put model text in <code>innerHTML</code></td><td>Injection risk</td><td><code>textContent</code></td></tr>
                 <tr><td>Call <code>mount()</code> and then <code>connect()</code>/<code>open()</code> right away</td><td><code>mount()</code> is async; the second call starts a second mount (two iframes when floating, a discarded and rebuilt iframe inside a container)</td><td>Call <code>mount()</code> once; <code>await</code> it before anything else</td></tr>
                 <tr><td>Put your own elements in the container</td><td>The SDK empties the container when it mounts</td><td>A dedicated, empty <code>&lt;div&gt;</code></td></tr>
                 <tr><td>Read <code>brain.iframe</code> or <code>brain.mode</code> straight after <code>mount()</code></td><td>They are not set until the extension probe finishes</td><td><code>await brain.mount()</code> first</td></tr>
-                <tr><td>Omit <code>max_tokens</code></td><td>Defaults to 120 and cuts long replies silently</td><td>Set it explicitly (maximum 1024)</td></tr>
+                <tr><td>Omit <code>max_tokens</code></td><td>Defaults to 120 and cuts long replies silently</td><td>Set it explicitly (the website hub allows up to 1,024)</td></tr>
                 <tr><td>Several requests per speaker at once</td><td>The engine is serial; past the queue cap the oldest request is dropped</td><td>One in flight per speaker, plus a gap</td></tr>
                 <tr><td>Heavy or throwing <code>onState</code> handler</td><td>It runs inside the SDK&rsquo;s message handler</td><td>Set a variable and update the UI, nothing more; wrap in <code>try/catch</code></td></tr>
                 <tr><td>Handle only <code>'ready'</code></td><td><code>'error'</code> and <code>'denied'</code> leave the UI saying &ldquo;connecting&rdquo; forever</td><td>Map every state to visible status text and scripted mode</td></tr>
@@ -724,7 +733,7 @@ addEventListener('message', (e) =&gt; {
 // In your test build:  new BringYourOwnBrainWeb({ container, hubUrl: '/mock-hub.html', onState })</code></pre>
             <p>Then check each of these on purpose:</p>
             <ul>
-                <li>Hub never answers (point <code>hubUrl</code> at a blank page): after 6 s the status says it cannot reach the hub and the game still plays.</li>
+                <li>Hub never answers (point <code>hubUrl</code> at a blank page): after 16 s the status says it cannot reach the hub and the game still plays.</li>
                 <li>States <code>'error'</code> and <code>'denied'</code>, and <code>'ready'</code> reverting to <code>'idle'</code> mid-session: scripted lines take over and nothing hangs.</li>
                 <li>Cancel mid-stream and change scene mid-stream: no late text appears in the new scene.</li>
                 <li>Two speakers at once: lines do not mix (per-request <code>onChunk</code>).</li>
@@ -755,7 +764,7 @@ addEventListener('message', (e) =&gt; {
                 <ul>
                     <li><code>await brain.mount()</code>: probes for the extension, empties the container and attaches the iframe. Returns a Promise (no value). Call once.</li>
                     <li><code>brain.open()</code>: opens the connect flow now (starts a mount if none exists, so mount first). Use after <em>your own</em> Connect button was clicked.</li>
-                    <li><code>brain.connect()</code>: Promise that resolves <code>{success:true}</code> when the state becomes <code>'ready'</code>.</li>
+                    <li><code>brain.connect()</code>: Promise that resolves <code>{success:true}</code> when the state becomes <code>'ready'</code>. It doesn&rsquo;t reject if the user declines, so watch <code>onState</code> for <code>'denied'</code> and <code>'error'</code>.</li>
                     <li><code>brain.destroy()</code>: removes the iframe and rejects pending requests with a plain Error (&lsquo;bringYourOwnBrain was disconnected.&rsquo;, no <code>cancelled</code> flag). For teardown only.</li>
                     <li><code>brain.state</code>, <code>brain.mode</code> (<code>'web'</code> | <code>'extension'</code>), <code>brain.viaExtension</code>, <code>brain.version</code>, <code>brain.iframe</code>, <code>brain.onChunk</code>, <code>brain.onState</code>.</li>
                     <li><code>brain.ask</code>, <code>brain.generate</code>, <code>brain.prompt</code> are aliases of <code>brain.chat</code>.</li>
@@ -784,7 +793,7 @@ addEventListener('message', (e) =&gt; {
                 <ul>
                     <li><code>options.priority</code>: <code>'high'</code> | <code>'normal'</code> (default) | <code>'low'</code>.</li>
                     <li><code>options.onChunk(text)</code>: streamed delta text for this request.</li>
-                    <li><code>options.max_tokens</code>: default 120, capped at 1024. <code>options.temperature</code>: default 0.7. Other plain (cloneable) values are passed through.</li>
+                    <li><code>options.max_tokens</code>: default 120. Capped at 1,024 on the website hub; with the extension, the model&rsquo;s context window and the player&rsquo;s settings are the limit. <code>options.temperature</code>: default 0.7. Other plain (cloneable) values are passed through.</li>
                     <li><code>options.onDone(meta)</code> (v3): called with the same metadata as <code>brain.lastUsage</code>.</li>
                     <li><span class="pill">v3</span>Routing keys, all optional, extension only, stripped before reaching the model library: <code>role</code> (see the role table below), <code>minContext</code> (tokens), <code>model</code> (a local model id), <code>strictModel</code> (fail rather than substitute), <code>inputs</code> (e.g. <code>['image']</code>), <code>overflow: 'trim'</code> (drop the oldest messages instead of failing; the player&rsquo;s setting can override).</li>
                 </ul>
@@ -848,7 +857,7 @@ canvas.getContext('2d').drawImage(bitmap, 0, 0);</code></pre>
             <h3>Two engines behind one router</h3>
             <ul>
                 <li><strong>Browser engine</strong> (WebGPU, ONNX, WASM CPU): unchanged from v2, always present, the default and the fallback. It also caches Hugging Face models in the browser.</li>
-                <li><strong>Native Companion</strong> (GGUF models through llama.cpp&rsquo;s <code>llama-server</code>): an optional program the player installs. It talks to the extension over Chrome native messaging (host <code>org.bringyourownbrain.native</code>) and needs an optional <code>nativeMessaging</code> permission that the player grants themselves. Apps cannot detect or require it; they can only ask for a role or a context size and let the router decide. During the alpha it is built from source until the prebuilt downloads are published: <a href="native-setup.html">setup guide</a>.</li>
+                <li><strong>Native Companion</strong> (GGUF models through llama.cpp&rsquo;s <code>llama-server</code>): an optional program the player installs. It talks to the extension over Chrome native messaging (host <code>org.bringyourownbrain.native</code>) and needs an optional <code>nativeMessaging</code> permission that the player grants themselves. Apps cannot detect or require it; they can only ask for a role or a context size and let the router decide. It is in open alpha: the <a href="native-setup.html">setup guide</a> has the current install steps.</li>
                 <li>Both engines share the same queue, priorities, preemption and cancel behaviour. Cancelling reaches the native engine immediately.</li>
             </ul>
             <h3>Call by role, with a safety net</h3>
@@ -902,7 +911,7 @@ if (typeof brain.getCapabilities === 'function') {
                 <li><strong>Get listed:</strong> put the game in a public GitHub repository with an open licence and add the topic <code>byob-app</code>, <code>byob-game</code> or <code>byob-ai</code>. The marketplace&rsquo;s scanner finds it on its own (it also finds apps that call OpenAI, Anthropic, Gemini or Ollama from the browser). Nobody approves listings by hand. To opt out, add the topic <code>no-byob</code> or a <code>.byobignore</code> file.</li>
                 <li><strong>How it runs there:</strong> the marketplace stores facts about your app, never its files. When someone plays, <em>their browser</em> loads your app from your GitHub Pages site, or from the jsDelivr CDN at the commit the scanner saw, into a sandboxed frame, with the SDK and <code>patchFetch</code> added before your first script.</li>
                 <li><strong>Make it load:</strong> one <code>index.html</code> at the repository root (or a published GitHub Pages site for apps that need a build); relative paths, or root paths written in the HTML; no Web Workers started from your own files (browsers require same-origin workers). A single self-contained file (T9) always works.</li>
-                <li><strong>Fork, port and heal someone else&rsquo;s app (Dec 17):</strong> most open-source AI apps ask for an API key (&ldquo;bring your own key&rdquo;). To make a BYOB version: fork it on GitHub (keep its <code>LICENSE</code>, <code>NOTICE</code> and credit to the authors), add the two-line SDK loader and <a href="#patchfetch"><code>patchFetch</code></a> before its own scripts, publish it (GitHub Pages for built apps), and add the topic <code>byob-ai</code> to <em>your fork</em> yourself. Forks are listed: the marketplace shows your version under the original app (&ldquo;App Title (N)&rdquo;), with the original author&rsquo;s credit on every version and yours on your own. An app that is only source code (React, Vite, an AI Studio export) needs a build first: <code>npm run build</code>, or the <a href="https://bringyourownbrain.org/maker/packager/" target="_blank" rel="noopener">BYOB App Packager</a>.</li>
+                <li><strong>Fork, port and heal someone else&rsquo;s app (Dec 17):</strong> most open-source AI apps ask for an API key (&ldquo;bring your own key&rdquo;). To make a BYOB version: fork it on GitHub (keep its <code>LICENSE</code>, <code>NOTICE</code> and credit to the authors), add the two-line SDK loader and <a href="#patchfetch"><code>patchFetch</code></a> before its own scripts, publish it (GitHub Pages for built apps), and add the topic <code>byob-ai</code> to <em>your fork</em> yourself. Forks are listed: the marketplace shows your version under the original app (&ldquo;App Title (N)&rdquo;), with the original author&rsquo;s credit on every version and yours on your own. An app that is only source code (React, Vite, an AI Studio export) needs a build first: <code>npm run build</code>. An app with no AI in it can carry the topic too, but for now the marketplace marks it &ldquo;Not supported yet&rdquo; and leaves it out of the lists until it calls a supported AI API or uses the SDK.</li>
                 <li><strong>Ratings decide:</strong> every app starts <em>Untested</em>. After 10 player ratings, whatever they say, it moves to the main lists (tagged apps to the <strong>BYOB apps</strong> tab), sorted by score. Players rate once each: did it load, is it spam, does it use AI, does it work. More than 100 ratings with 34% or more &ldquo;spam&rdquo; hides an app. The marketplace never claims an app works.</li>
             </ul>
         </section>
@@ -1002,10 +1011,11 @@ export OPENAI_API_KEY=&lt;token&gt;              # Bearer or x-api-key; any mode
                 <li><strong>Verified by automated tests:</strong> scheduler parity with v2 (priorities, preemption, caps), role resolution, hot-model eviction, the router and hub, the service-worker logic, the SDK, patchFetch detection and wire formats as written from the provider APIs (including tools, reasoning, Responses and Ollama), privacy rules, the C++ host protocol, and the local API server and its llama-server backend against a fake llama-server that follows llama-server&rsquo;s documented API.</li>
                 <li><strong>Verified in a real browser (v3.4+):</strong> the extension loaded in headless Chrome: its service worker, storage, security policy and all manager tabs, the feed, and the install wiring, with network requests answered by the tests.</li>
                 <li><strong>Verified by automated tests (v3.5):</strong> image generation end to end from the extension through the real compiled companion to a fake <code>sd-server</code> that returns real PNGs (including images larger than Chromium&rsquo;s 1 MB message limit, sent in 512 KB pieces); <code>/v1/images/generations</code> in patchFetch and the local server; the music role&rsquo;s routing and result shaping; <code>getCapabilities()</code> in extension, website-hub, not-connected and older-extension modes; the licence guard; the translated interface in a real browser.</li>
-                <li><strong>Not verified:</strong> real WebGPU inference and real model downloads in Chrome; a real <code>llama-server</code>, model or GPU; (v3.5) a real <code>sd-server</code> and SD weights, real MusicGen output, vision through <code>run()</code>; real OpenClaw, ollama-js / ollama-python, and the official OpenAI, Anthropic and Gemini SDKs against patchFetch or the server (<code>tests/manual/providers.html</code> and <code>tools/agent-check.mjs</code> are those checks); the Windows and macOS paths.</li>
+                <li><strong>Not covered by the automated tests:</strong> real WebGPU inference and real model downloads in Chrome (chat was run by hand on real hardware, below); a real <code>llama-server</code>, model or GPU; (v3.5) a real <code>sd-server</code> and SD weights, real MusicGen output, vision through <code>run()</code>; real OpenClaw, ollama-js / ollama-python, and the official OpenAI, Anthropic and Gemini SDKs against patchFetch or the server (<code>tests/manual/providers.html</code> and <code>tools/agent-check.mjs</code> are those checks); the Windows and macOS paths.</li>
                 <li><strong>Verified in a real browser (v3.5, Dec 9&ndash;11):</strong> the one-tap first model (extension chat and connect box), the live receipt, the Hugging Face-only network policy; in the marketplace&rsquo;s own tests, an app loaded from a CDN through the runner inside a sandboxed cross-site frame, with the real extension connecting there.</li>
                 <li><strong>Run on real hardware (Dec 9, the project author&rsquo;s laptop and phone):</strong> chat on CPU and GPU, offline after the first download; the website hub on a phone; a v3.5 game connected to local AI. One laptop and one phone are not every device: please report how it goes on yours.</li>
-                <li><strong>Run on real hardware (Dec 15&ndash;16, the project author&rsquo;s PC):</strong> a local <code>file://</code> app, offline, with the extension&rsquo;s SDK copy loaded first; a local <code>file://</code> app online with the website SDK and the extension (the extension took over); an off-site app with the one-line SDK online (the website hub loaded, but its status stayed &ldquo;Cannot reach&rdquo;: the <code>file://</code> reply bug fixed on Dec 17, not yet re-tested); the App Packager page online and on <code>localhost</code>.</li>
+                <li><strong>Run on real hardware (Dec 15&ndash;16, the project author&rsquo;s PC):</strong> a local <code>file://</code> app, offline, with the extension&rsquo;s SDK copy loaded first; a local <code>file://</code> app online with the website SDK and the extension (the extension took over); an off-site app with the one-line SDK online (the website hub loaded, but its status stayed &ldquo;Cannot reach&rdquo;: the <code>file://</code> reply bug was fixed on Dec 17 and has not been re-tested on a PC).</li>
+                <li><strong>Run on real hardware (Dec 27, 2026, an Android phone in Chrome, website hub, no extension):</strong> a published game reconnected, loaded the saved Qwen2.5 0.5B on the CPU and showed a generated line. The first words took about 7 seconds. Not tried yet on that phone: the two larger models. <strong>Not working:</strong> a local file opened from the phone&rsquo;s Files app.</li>
                 <li><strong>Verified in a real browser (Dec 17, headless Chrome, automated):</strong> a local <code>file://</code> page gets the extension&rsquo;s connect box and a sandboxed frame does not; the fixed website hub answers a <code>file://</code> page (the old one did not); the SDK&rsquo;s website-hub fallback when it was loaded from the extension. <strong>Not yet re-run on real hardware.</strong></li>
                 <li>Until you have run the AI path against a real connected brain, do not claim it works (rule 6).</li>
             </ul>
@@ -1187,13 +1197,13 @@ backgroundAI(msgs, { max_tokens: 180, temperature: 0.2 }).then(applyAiResult, fu
             <h3>T3. React to brain state without editing the Starter Block</h3>
             <p>The Starter Block must stay word for word. To update your own UI (labels, buttons) when the brain connects or drops, wrap <code>brain.onState</code> <strong>after</strong> the block. The SDK calls <code>brain.onState</code> on every change. Do not watch <code>#ai-status</code> with a MutationObserver.</p>
             <pre><code>// ---- T3: react to brain state without editing the Starter Block (paste right AFTER the Starter Block)
-function onBrainChange() { window.__changes = (window.__changes || 0) + 1; window.__lastReady = aiReady(); }
+function onBrainChange() { document.body.classList.toggle('ai-on', aiReady()); }   // your own UI update goes here
 if (brain) {
   var starterOnState = brain.onState;
   brain.onState = function (state, message) { starterOnState(state, message); onBrainChange(); };
 }
 onBrainChange();                      // at boot (also covers &quot;the SDK never loaded&quot;: no state ever arrives)
-setTimeout(onBrainChange, 6100);      // after the Starter Block&#x27;s 6-second &quot;hub never answered&quot; check</code></pre>
+setTimeout(onBrainChange, 16100);      // after the Starter Block&#x27;s 16-second &quot;hub never answered&quot; check</code></pre>
 
             <h3>T4. JSON from <code>chat()</code></h3>
             <p><code>chat()</code> returns plain text; there is no JSON mode for it. Ask for one small object with the exact keys and allowed values in the system message, use <code>temperature</code> around 0.2, then parse defensively. Small models often wrap JSON in a code fence or add a sentence around it. Check every field on its own and fall back field by field to your local result. Keep the raw reply if you show a “record”, and never <code>eval</code> model output.</p>
@@ -1242,7 +1252,7 @@ job.catch(function (err) { if (err.timedOut) { /* show err.partial if useful, el
             </ul>
 
             <h3>T7. <code>getCapabilities()</code> on the website hub</h3>
-            <p>On the website hub, <code>getCapabilities()</code> answers at once with <code>roles: { 'text-generation': { ready: true, installed: null, model: null, name: null, maxContext: null } }</code>. Label it by <code>brain.mode</code> (“Website hub”), not by a model name. Only the extension fills in <code>name</code>, <code>model</code> and the other roles.</p>
+            <p>On the website hub, <code>getCapabilities()</code> answers at once with <code>roles: { 'text-generation': { ready: true, installed: null, model: null, maxContext: null } }</code>. Label it by <code>brain.mode</code> (“Website hub”), not by a model name. Only the extension fills in <code>name</code>, <code>model</code> and the other roles.</p>
 
             <h3>T8. The connect box container stays bare</h3>
             <p>Do not put any CSS on <code>#ai-connector</code> (rule 5). The SDK sizes the box itself and grows it when the player opens it. Put spacing on a plain wrapper or sibling, with no transform, filter, contain, will-change or z-index.</p>
