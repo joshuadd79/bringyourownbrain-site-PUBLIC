@@ -333,7 +333,7 @@ document.getElementById('copy-link').addEventListener('click', async function ()
   <a href="known-issues.html">Known issues</a>
   <p style="margin-top:.8rem">bringYourOwnBrain SDK v3.5: the SDK and extension are Apache-2.0.</p>
   <p style="margin-top:1.2rem">Vibe-coded with AI. Deployment managed by Claude (AI) and Joshua (Responsible Human): every change is reviewed and approved by a human before it goes live.</p>
-  <p style="margin-top:.8rem"><a href="#status">Report a bug</a> <a href="changelog.html">Changelog</a></p>
+  <p style="margin-top:.8rem"><a href="#status">Report a bug</a> <a href="changelog.html">Changelog</a> <a href="privacy.html">Privacy and cookies</a> <a href="terms.html">Terms</a></p>
   <p style="margin-top:.8rem;font-size:.85rem"><!--stamp-->Last updated: see the changelog<!--/stamp--></p>
 </footer>
 
