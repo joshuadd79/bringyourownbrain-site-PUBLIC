@@ -1,6 +1,7 @@
+// Copyright 2026 The Free Artificial Intelligence Authors
+// SPDX-License-Identifier: Apache-2.0
 /**
- * v2 (offscreen-v2.js): identical engine, plus Crisis-Management Receipt counters. See setStatsSink() below.
- * Your live offscreen.js is NOT modified; connect-v2.html imports this file.
+ * The website hub's engine. connect-v2.html imports this file.
  *
  * bringYourOwnBrain.org: Execution Engine (weights from Hugging Face, libraries from jsDelivr, WebLLM's compiled GPU model
  * libraries from raw.githubusercontent.com/mlc-ai, WebLLM's default; the hub's CSP allows exactly these).
