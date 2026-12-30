@@ -245,7 +245,7 @@ function emit(streamId, type, text) {
   }
   const t = replyTargets.get(streamId);
   const dest = t?.source || window;
-  const origin = t?.source && t.source !== window && t.origin && t.origin !== 'null' ? t.origin : '*';
+  const origin = t?.source && t.source !== window && /^https?:\/\//.test(t.origin || '') ? t.origin : '*';   // '*' for local files (file://, content://): it still goes only to that page's window
   try {
     dest.postMessage({ type: 'BYOB_STREAM_EVENT', streamId, eventType: type, text }, origin);
   } catch {}
@@ -354,7 +354,7 @@ if (isExtension) {
     const d = event.data;
     if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('BYOB_')) return;
     const src = event.source || window;
-    const origin = event.origin && event.origin !== 'null' && src !== window ? event.origin : '*';
+    const origin = /^https?:\/\//.test(event.origin || '') && src !== window ? event.origin : '*';
     const say = (msg) => { try { src.postMessage(msg, origin); } catch {} };
 
     const gate = globalThis.BYOB_GATE;
