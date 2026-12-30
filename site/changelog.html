@@ -49,6 +49,30 @@ footer a{margin:0 .6rem}
 
 <section>
   <article class="entry">
+    <time datetime="2026-12-30">December 30, 2026</time>
+    <h2>Safer apps by default</h2>
+    <p>The developer guide and <code>llms.txt</code> now teach AI assistants to build apps that keep data in, need nothing from outside, and say honestly what they are doing.</p>
+    <h3>Added</h3>
+    <ul>
+      <li><a href="documentation.html#safe-apps">Safe Apps</a>: one line to copy that stops a page from contacting other websites, how to allow a single address when the app needs one, and what that line can&rsquo;t do.</li>
+      <li><a href="documentation.html#app-facts">The App Facts Block</a>: a small set of facts an app can carry about itself, such as whether it needs AI or the internet. Nothing reads it yet.</li>
+      <li>Two new rules for AI assistants. No silent workarounds: stop and ask instead of faking something. Nothing from outside by default: no CDNs, web fonts or trackers.</li>
+      <li>Apps should label each line &ldquo;Local AI&rdquo; or &ldquo;Scripted&rdquo;.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>The guide has a new prompt that people who don&rsquo;t write code can copy into any AI.</li>
+      <li>The tips no longer suggest web fonts with a fallback. They say to load nothing from a CDN.</li>
+    </ul>
+    <h3>Tested</h3>
+    <p>In Chrome with SDK v3.5, a page built only from the guide&rsquo;s own blocks connected and chatted with a stand-in for the AI, and nothing went to other sites. With the policy, the connect box also loaded from the real extension and the real website page. Not tested yet: a conversation with a real model under the policy, itch.io and phones.</p>
+    <dl>
+      <dt>Prepared by</dt><dd>Claude (AI)</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
+      <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/15">Pull request #15</a></dd>
+    </dl>
+  </article>
+  <article class="entry">
     <time datetime="2026-12-29">December 29, 2026</time>
     <h2>Privacy and cookies page, and terms</h2>
     <p>The site now says in plain words what happens to your information and what the rules are. Both pages are linked at the bottom of every page.</p>
