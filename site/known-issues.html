@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Known issues (alpha) · bringYourOwnBrain</title>
-<meta name="description" content="Known issues and limits of the Free Artificial Intelligence™ extension during the open-invite alpha, and what to do about each. Read this before reporting a bug.">
+<meta name="description" content="Known issues and limits of the website hub, the Free Artificial Intelligence™ extension and the Native Companion, and what to do about each.">
+<link rel="canonical" href="https://bringyourownbrain.org/known-issues.html">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24">
 <style>
 :root{--bg:#0f1115;--surface:#1a1d24;--text:#e2e8f0;--muted:#94a3b8;--primary:#00ffcc;--warn:#fbbf24;--border:#334155;--code:#0b0c10;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -37,23 +39,37 @@ footer a{margin:0 .6rem}
 <header>
   <div class="brand">bringYour<span>OwnBrain</span>&trade;</div>
   <h1>Known issues <small style="color:var(--warn);font-size:.55em;font-weight:600">alpha</small></h1>
-  <p class="lead">What we already know about the Free Artificial Intelligence&trade; extension during the open-invite alpha, and what to do about each. If your problem is not here, please report it. Last updated: December 13, 2026.</p>
+  <p class="lead">What we already know, and what to do about it, for apps without the extension, the Free Artificial Intelligence&trade; extension and the Native Companion. All of it is in open alpha. If your problem is not here, please report it. Last updated: December 29, 2026.</p>
   <div class="callout">
     <p><strong>How to report a bug</strong></p>
     <ol>
-      <li>In the extension, press <strong>&#128030; Report a bug</strong> (top right).</li>
-      <li>Press <strong>Copy report</strong>. The report describes your setup and the last errors, with no chats, prompts, site names or tokens; you can read it before you send it.</li>
-      <li>Press <strong>Open the bug report page</strong>, paste it, and say what you did, what you expected and what happened.</li>
+      <li>Open the <a href="https://freeartificialintelligence.org/contact/">contact page</a>. You can report on GitHub, where anyone can read it, or send an email.</li>
+      <li>Say what device and browser you used, what you did, what you expected and what happened.</li>
+      <li><strong>If you have the extension,</strong> press <strong>&#128030; Report a bug</strong> (top right), then <strong>Copy report</strong>, and paste it in. The report describes your setup and the last errors, with no chats, prompts, site names or tokens. You can read it before you send it.</li>
     </ol>
+    <p style="margin-top:.6rem">Please leave out passwords, API keys and private chats.</p>
   </div>
 </header>
 
 <section>
-  <h2>Everyone</h2>
+  <h2>Apps without the extension (the website hub)</h2>
+  <table>
+    <tr><th>Issue</th><th>What to do</th></tr>
+    <tr><td>On a phone, or a computer without a GPU, the page can freeze for a few seconds before a reply.</td><td>The model is reading the text it was sent. Wait a moment, or choose the smallest model, Qwen2.5 0.5B. Developers: keep prompts short.</td></tr>
+    <tr><td>On some phones, the model list says the larger models should run well, but they run slowly.</td><td>The page only checks that the browser has WebGPU, not that it can be used. If a larger model is slow, press <strong>Change model</strong> and choose Qwen2.5 0.5B.</td></tr>
+    <tr><td>The download can be larger than the list says.</td><td>The sizes shown are for a GPU. Without one, Qwen2.5 0.5B downloads about 490 MB instead of 0.3 GB.</td></tr>
+    <tr><td>A file opened from the Files app on Android can&rsquo;t connect.</td><td>Open the app from a website instead, for example itch.io.</td></tr>
+    <tr><td>A file opened on a computer (<code>file://</code>) had trouble connecting.</td><td>Fixed on December 17, 2026, but not tested again on a real computer yet. With the extension, local files work online and offline.</td></tr>
+    <tr><td>The model loads again each time you open a page.</td><td>That is normal. It loads from your device and is not downloaded again.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>The extension</h2>
   <table>
     <tr><th>Issue</th><th>What to do</th></tr>
     <tr><td>It has only been tested on a few computers so far.</td><td>That is what the alpha is for. A report from your machine, working or not, helps (the report includes your browser, GPU and memory).</td></tr>
-    <tr><td>Desktop Chrome, Edge and Brave only.</td><td>The extension needs a Chromium browser on a computer. Phones and other browsers can use apps built with the web SDK, which run their own models in the page.</td></tr>
+    <tr><td>Desktop Chrome, Edge and Brave only.</td><td>The extension needs a Chromium browser on a computer. Phones and other browsers can use apps built with the web SDK, which run their own models through the website hub.</td></tr>
     <tr><td>The first model is a one-time download.</td><td>It needs the internet once; after that it works offline. With WebGPU you get a better model; without it, a smaller one that runs on the CPU.</td></tr>
     <tr><td>Uninstalling the extension deletes your downloaded models.</td><td>To start over, use <strong>Models &amp; Storage &gt; Settings &gt; Reset settings (keeps models)</strong> instead: settings go back to defaults, sites ask again, models stay.</td></tr>
     <tr><td>&ldquo;Auto&rdquo; memory seems low (about 4 GB).</td><td>A browser can only see up to 8 GB of RAM, so Auto is cautious. If your computer has more, set the <strong>memory allotment</strong> yourself in Settings. With the Native Companion connected, Auto sees your real memory.</td></tr>
@@ -71,7 +87,6 @@ footer a{margin:0 .6rem}
     <tr><td>New apps are listed as <em>untested</em>.</td><td>An app moves to the main lists after 10 players rate it. Try one and rate it: four quick questions.</td></tr>
     <tr><td>Some apps say they need to be built first.</td><td>They are source code (React, Vite, an AI Studio export) that nobody has built and published yet. Nothing to do on your side. Developers: the app&rsquo;s page explains how to fork, build and list a version that loads.</td></tr>
     <tr><td>During the alpha, apps in the marketplace share browser storage.</td><td>All apps run on one site (hackathon.games), so one app could read what another saved. Don&rsquo;t type real API keys, passwords or personal details into them. An app that asks for an API key works with any text: type <code>byob-local-model</code> and your own AI answers. Each app is planned to get its own address.</td></tr>
-    <tr><td>A local file (<code>file://</code>) app without the extension can&rsquo;t reach the website hub.</td><td>Fixed on Dec 17 on bringyourownbrain.org (<code>connect-v2.html</code>), once the fixed page is uploaded. With the extension installed, local files already work, online and offline.</td></tr>
     <tr><td>You can rate each app once.</td><td>By design, so ratings stay fair.</td></tr>
     <tr><td>Music clips longer than 30 seconds can wander or fail.</td><td>MusicGen was trained on 30-second clips. Its licence is non-commercial (CC-BY-NC): music it makes may not be sold.</td></tr>
   </table>
@@ -81,39 +96,12 @@ footer a{margin:0 .6rem}
   <h2>Native Companion (optional)</h2>
   <table>
     <tr><th>Issue</th><th>What to do</th></tr>
-    <tr><td>No download yet; you build it from source.</td><td>The prebuilt downloads are built but not published until they pass real-hardware checks. Until then, follow the <a href="native-setup.html">Native Companion guide</a>.</td></tr>
-    <tr><td>Not code-signed.</td><td>Windows and macOS warn about an unknown developer. The guide shows how to continue.</td></tr>
-    <tr><td>The Windows and macOS install scripts have not been tried on many real computers.</td><td>If a step fails, the report plus the exact error message helps a lot.</td></tr>
+    <tr><td>No download yet, and the source code is not public yet.</td><td>For now it is for people testing with us, who build it from source with the <a href="native-setup.html">Native Companion guide</a>.</td></tr>
+    <tr><td>Not code-signed.</td><td>Windows and macOS may block files you download. The guide shows how to unblock them.</td></tr>
+    <tr><td>The Windows and macOS install scripts have not been tested on real computers yet.</td><td>If a step fails, the report plus the exact error message helps a lot.</td></tr>
     <tr><td>&ldquo;llama-server is missing&rdquo;.</td><td>Copy every file from the llama.cpp release into the install folder, then press <strong>Check again</strong> (guide, step 3.5).</td></tr>
     <tr><td>GGUF models split into several files are not supported yet.</td><td>Choose a single-file quantization (for example Q4_K_M).</td></tr>
     <tr><td>Images need a separate program.</td><td>Add <code>sd-server</code> from stable-diffusion.cpp to the install folder, then install SD-Turbo (guide, section 9). Its licence limits large commercial use.</td></tr>
-  </table>
-</section>
-
-<section>
-  <h2>App Packager and App Maker (prototypes)</h2>
-  <p style="margin-bottom:.8rem">Which apps should work, and which won&rsquo;t (single files, built apps, AI Studio source, BYOK apps, GitHub links, licences): <a href="../maker/packager/#apps">Which apps work</a>.</p>
-  <table>
-    <tr><th>Issue</th><th>What to do</th></tr>
-    <tr><td>Packaged apps have not run on Windows yet (the setup window and shared-engine install, <code>Start.cmd</code>, the Inno script, a real model answering).</td><td>Both tools build and check their output in automation. If you try a packaged app on Windows, a report (working or not) helps a lot.</td></tr>
-    <tr><td>Windows says &ldquo;Windows protected your PC&rdquo; / unknown publisher.</td><td>Setup files are not code-signed yet. Choose <strong>More info</strong> &rarr; <strong>Run anyway</strong>, only for apps you trust.</td></tr>
-    <tr><td>The Packager cannot build React, Vite or Google AI Studio source.</td><td>A web page cannot run <code>npm</code>. Build it first and give the Packager the <code>dist</code> folder, or use App Maker (command line).</td></tr>
-    <tr><td>Regular Google Chrome cannot run a packaged app.</td><td>Chrome 137+ ignores the setting that loads the app&rsquo;s engine. Packaged apps use Chrome for Testing (a portable Chromium), which does not update itself; when the models are inside, the app&rsquo;s browser is locked offline.</td></tr>
-    <tr><td>One setup .exe is limited to about 3.9 GB.</td><td>Choose fewer model sets, or make a portable .zip.</td></tr>
-    <tr><td>Without a save dialog (Firefox, Safari) the whole build is kept in memory before the download.</td><td>Use Chrome or Edge for big builds: they write straight to the file you choose.</td></tr>
-    <tr><td>A custom Hugging Face model may not run.</td><td>The Packager checks that the repo is public and has ONNX weights, but not every model architecture runs in the browser engine. Try the packaged app before you share it; keep a preset set ticked as the fallback.</td></tr>
-    <tr><td>Some models cannot go inside an app.</td><td>WebGPU (WebLLM) models download on the player&rsquo;s first start. Without the internet the rest of the AI still starts.</td></tr>
-    <tr><td>Kiosk mode blocks the internet completely.</td><td>Players then cannot download other models from AI settings. Leave it off unless the app is for a classroom or kiosk.</td></tr>
-    <tr><td>Boxes built before the store key is set use a <em>test</em> engine ID.</td><td>Every BYOB app on a PC shares one BYOB Engine. Until the owner adds the Chrome Web Store listing&rsquo;s public key, builds share a labelled test ID. A later box with the store ID replaces a test engine (never the other way round); the player&rsquo;s AI settings saved under the test ID then start fresh, while the model files stay. Rebuild and re-share boxes once the store key is set.</td></tr>
-    <tr><td>The BYOB Engine does not share models with Chrome.</td><td>A packaged app uses its own browser profile, so models installed by the Free AI extension in the player&rsquo;s own Chrome are not reused (and the reverse). Within packaged apps, each model is stored once.</td></tr>
-    <tr><td>An app without an open-source licence is refused.</td><td>Add a LICENSE file (any OSI licence), choose your own licence if you wrote it, or build it for <em>personal use only</em> (not for sharing).</td></tr>
-    <tr><td>Updating the engine while a BYOB app is open.</td><td>Setup keeps the browser that is in use and says so. Close BYOB apps and run setup again to update it.</td></tr>
-    <tr><td>GitHub links: 60 lookups an hour without signing in.</td><td>Each repository needs about three. If GitHub says &ldquo;rate limit&rdquo;, wait an hour or upload the built folder as a .zip.</td></tr>
-    <tr><td>A built React / Vite app opens blank inside the box.</td><td>Its files point to the site root (<code>/assets/&hellip;</code>, Vite&rsquo;s and Create React App&rsquo;s default); inside the box <code>/</code> is the engine. Rebuild with relative paths: <code>npx vite build --base ./</code>, or <code>"homepage": "."</code> in <code>package.json</code> for Create React App. App Maker does this for you.</td></tr>
-    <tr><td>Google AI Studio apps are TypeScript / React source.</td><td>The Packager cannot build them. Use App Maker, or run <code>npm install</code> and <code>npx vite build --base ./</code> yourself and give the Packager the <code>dist</code> folder.</td></tr>
-    <tr><td>Building with a real API key puts the key inside the box.</td><td>AI Studio and most Vite apps copy the key from <code>.env.local</code> into the built JavaScript. Build with a placeholder (<code>GEMINI_API_KEY=byob-local-model</code>); the player&rsquo;s own AI answers the calls anyway.</td></tr>
-    <tr><td>&ldquo;Bring your own key&rdquo; apps ask for a key.</td><td>Type anything (for example <code>local</code>). Inside the box the key is never read or sent; the player&rsquo;s own AI answers.</td></tr>
-    <tr><td>A &ldquo;single&rdquo; HTML file that loads its own CSS, scripts or images.</td><td>Only that one file goes in. Add the folder, or a .zip of it, instead.</td></tr>
   </table>
 </section>
 

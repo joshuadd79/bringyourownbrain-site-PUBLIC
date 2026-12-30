@@ -646,7 +646,7 @@ function startCombat() {
 
         <section id="streaming">
             <h2>10. Streaming UI: the Typewriter Queue</h2>
-            <p>Chunks can arrive in bursts, especially on slow hardware. Never write them straight to the screen. Push each chunk into a queue and drain it on a short timer: a few characters per tick, faster when the queue grows. The text then flows token by token even when delivery is bursty. This is the pattern used by the official chat demo and by the Soul Rogue game.</p>
+            <p>Chunks can arrive in bursts, especially on slow hardware. Never write them straight to the screen. Push each chunk into a queue and drain it on a short timer: a few characters per tick, faster when the queue grows. The text then flows token by token even when delivery is bursty. The Soul Rogue game uses this pattern.</p>
             <pre><code>// Streams one line into `el`. Returns the task so the caller can cancel it when the context ends.
 // onDone(text | null): final cleaned text, or null if it was invalid (caller shows a scripted line).
 function streamInto(el, msgs, opts, onDone) {
@@ -849,7 +849,7 @@ addEventListener('message', (e) =&gt; {
                 <h4><code>new BringYourOwnBrainWeb(options)</code></h4>
                 <ul>
                     <li><code>container</code>: DOM element for the iframe. Omit to float bottom-right.</li>
-                    <li><code>width</code> / <code>height</code>: CSS strings for the button (defaults <code>'240px'</code> / <code>'52px'</code>; the demos use <code>'220px'</code> / <code>'44px'</code>).</li>
+                    <li><code>width</code> / <code>height</code>: CSS strings for the button (defaults <code>'240px'</code> / <code>'52px'</code>; the Starter Block uses <code>'220px'</code> / <code>'44px'</code>).</li>
                     <li><code>onState(state, message)</code>: <code>state</code> is <code>'idle'</code>, <code>'ready'</code>, <code>'error'</code> or <code>'denied'</code> (the player declined). Called synchronously from the SDK&rsquo;s message handler.</li>
                     <li><code>onChunk(text)</code>: shared fallback stream handler (prefer per-request <code>onChunk</code>). <code>onDone(meta)</code>: shared fallback for the end-of-request metadata (prefer per-request <code>onDone</code>).</li>
                     <li><code>hubUrl</code>, <code>useExtension</code>, <code>extensionId</code>: advanced hub selection. A custom <code>hubUrl</code> always wins over the extension. Leave unset normally.</li>
@@ -1120,6 +1120,7 @@ export OPENAI_API_KEY=&lt;token&gt;              # Bearer or x-api-key; any mode
                 <li><strong>Run on real hardware (Dec 9, 2026, the project author&rsquo;s laptop and phone):</strong> chat on CPU and GPU, offline after the first download; the website hub on a phone; a game connected to local AI. One laptop and one phone are not every device: please report how it goes on yours.</li>
                 <li><strong>Run on real hardware (Dec 15&ndash;16, 2026, the project author&rsquo;s PC):</strong> a local <code>file://</code> app, offline, with the extension&rsquo;s SDK copy loaded first; a local <code>file://</code> app online with the website SDK and the extension (the extension took over); an off-site app with the one-line SDK online (the website hub loaded, but its status stayed &ldquo;Cannot reach&rdquo;: the <code>file://</code> reply bug was fixed on December 17 and has not been re-tested on a PC).</li>
                 <li><strong>Run on real hardware (Dec 27, 2026, an Android phone in Chrome, website hub, no extension):</strong> a published game reconnected, loaded the saved Qwen2.5 0.5B on the CPU and showed a generated line. The first words took about 7 seconds. The page can stop responding while a larger model reads its prompt. <strong>Not working:</strong> a local file opened from the phone&rsquo;s Files app.</li>
+                <li><strong>Run on real hardware (Dec 29, 2026, a laptop with an 8 GB GPU, website hub):</strong> a game on itch.io, updated to the <code>byob-web-sdk-v3.5.js</code> address, connected, ran Qwen2.5 0.5B on the GPU, answered what the player typed, and could change models.</li>
                 <li><strong>Verified in a real browser (Dec 17, 2026, headless Chrome, automated):</strong> a local <code>file://</code> page gets the extension&rsquo;s connect box and a sandboxed frame does not; the fixed website hub answers a <code>file://</code> page (the old one did not); the SDK&rsquo;s website-hub fallback when it was loaded from the extension. <strong>Not yet re-run on real hardware.</strong></li>
                 <li>Until you have run the AI path against a real connected brain, do not claim it works (rule 6).</li>
             </ul>
