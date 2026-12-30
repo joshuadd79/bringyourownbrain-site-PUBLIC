@@ -30,6 +30,9 @@ AddDefaultCharset UTF-8
     RewriteRule "(^|/)\.(?!well-known(/|$))" - [F,L]
 
     RewriteRule ^byob-web-sdk\.js$ byob-web-sdk-v2.js [L]
+
+    # The extension links to these guides at their old /docs/ address.
+    RewriteRule ^docs/(native-setup|known-issues|documentation)\.html$ https://bringyourownbrain.org/$1.html [R=301,L]
     
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
