@@ -25,7 +25,7 @@ hackathon.games is the project's app runner and catalog host (not a product name
 
 ## What you may do
 - Fork, change, ship and sell the code under Apache-2.0, **under your own name**.
-- Say your work is **"compatible with bringYourOwnBrain"**, **"works with Free Artificial Intelligence"**, **"uses patchFetch"** **"made with BYOB App Maker"** or **"made with BYOB App Packager"**, as plain facts.
+- Say your work is **"compatible with bringYourOwnBrain"**, **"works with Free Artificial Intelligence"**, or **"uses patchFetch"**, as plain facts.
 - Link to the official sites and load the official Web SDK from bringyourownbrain.org.
 - Use the names to talk about the project (articles, videos, reviews, tutorials).
 
@@ -39,6 +39,3 @@ These names point people to one free, private, local AI ecosystem with no ads an
 protects players from look-alikes that might add tracking, ads or fees.
 
 Questions or permission requests: open an issue on the project's GitHub repository.
-
-Reviewed by Joshua Dungan at 16:12 12/26/2026
-
