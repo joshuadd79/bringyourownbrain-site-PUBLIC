@@ -200,6 +200,8 @@
             <li><a href="#example">21. Worked Example: Clip Pipeline</a></li>
             <li><a href="#with-ai">22. Building It with an AI</a></li>
             <li><a href="#tips">23. Patterns &amp; Tips for AI-Built Apps</a></li>
+            <li><a href="#safe-apps">24. Safe Apps</a></li>
+            <li><a href="#app-facts">25. The App Facts Block</a></li>
         </ul>
     </aside>
 
@@ -234,6 +236,8 @@
             <li><a href="#example">21. Worked Example: Clip Pipeline</a></li>
             <li><a href="#with-ai">22. Building It with an AI</a></li>
             <li><a href="#tips">23. Patterns &amp; Tips for AI-Built Apps</a></li>
+            <li><a href="#safe-apps">24. Safe Apps</a></li>
+            <li><a href="#app-facts">25. The App Facts Block</a></li>
         </ul>
         </details>
         <section id="intro">
@@ -278,6 +282,8 @@
                     <li><strong>Fallback first.</strong> Every AI line needs a scripted fallback, and no game timer, button or turn may wait for the AI.</li>
                     <li><strong>Everything beyond <code>chat()</code> is an optional enhancement.</strong> <code>role</code>, <code>minContext</code>, <code>model</code>, <code>getModelInfo()</code>, <code>run()</code> and <code>countTokens()</code> need the browser extension and may report a missing model. <code>declareNeeds()</code> and <code>getCapabilities()</code> are safe to call without it, and they tell you it isn&rsquo;t there. Image generation also needs the player&rsquo;s optional Native Companion. A call without routing options uses the model the player chose. Never make the game depend on a specific model, backend (browser or native) or cloud provider, and never mention API keys: none exist.</li>
                     <li><strong>Tool calling is opt-in and best effort.</strong> It exists only inside <code>patchFetch</code> with <code>tools: 'emulate'</code> (and on the local API server). <code>brain.chat()</code> has no tools option. Small models often answer in plain text instead of calling a tool, so every tool path needs a fallback too.</li>
+                    <li><strong>No silent workarounds.</strong> If something can&rsquo;t be built as asked, stop, say why in plain words, and ask. Never swap in a fake or simulated version quietly, never present a scripted line as AI, and never show made-up data when a lookup fails. The app shows which one is talking: &ldquo;Local AI&rdquo; or &ldquo;Scripted&rdquo; (<a href="#safe-apps">Safe Apps</a>).</li>
+                    <li><strong>Nothing from outside by default.</strong> Everything the app needs goes inside the one file. No Tailwind or other CDN links, no web fonts, no trackers, no API keys. Copy the <a href="#safe-apps">strict policy</a>. Allow an outside address only when the user asks for it or the app can&rsquo;t do its job without it. Then allow that one address and tell the user.</li>
                 </ol>
                 <p><strong>Things AI assistants commonly invent (none of these exist):</strong> <code>brain.stream()</code>, <code>brain.complete()</code>, <code>brain.isReady()</code>, <code>brain.on('state')</code>, <code>brain.off()</code>, <code>brain.disconnect()</code>, <code>brain.abort()</code>, <code>brain.stop()</code>, <code>brain.setModel()</code>, <code>brain.listModels()</code>, <code>brain.setRole()</code>, <code>brain.getModels()</code>, <code>brain.useNative()</code>, <code>options.stream</code>, <code>options.stop</code>, <code>options.signal</code> (AbortController), <code>options.system</code>, <code>options.tools</code> on <code>chat()</code>, <code>brain.installModel()</code>, <code>brain.getFeed()</code>, <code>brain.generateImage()</code>, <code>brain.tts()</code>, <code>brain.speak()</code>, <code>brain.transcribe()</code>, <code>brain.getRoles()</code>, image content parts in <code>chat()</code> messages, a <code>chat()</code> that resolves to an object (it resolves to a <strong>string</strong>), and an image <code>run()</code> that resolves to a Blob or a data URL (it resolves to <code>{ data: [{ bytes, mime }] }</code>).</p>
             </div>
@@ -1243,15 +1249,32 @@ rec.start();   /* ... play the clip for its 5-7 seconds ... */   rec.stop();</co
         <section id="with-ai">
             <h2>22. Building It with an AI Assistant</h2>
             <p>You do not need a special prompt tool. Give an AI coding assistant <strong>this guide and <code>llms.txt</code></strong>, plus a short description of your app, and ask for one self-contained HTML file. BYOB Clip Studio was made exactly this way, in one attempt.</p>
-            <pre><code>Read llms.txt and the BYOB developer guide (https://bringyourownbrain.org/documentation.html) first, including the Tips (T1-T10). They are the source of truth for the SDK.
-
-Build: &lt;one sentence: what the app does&gt;
-Models it may use, by role: &lt;e.g. text-generation for the story, image-generation for one picture, tts for one spoken line&gt;
+            <h3>If you don&rsquo;t write code</h3>
+            <p>Fill in the first three lines and paste the whole prompt into the AI you like to use.</p>
+            <pre><code>Build me a free AI bringyourownbrain.org app: &lt;your idea, for example: a riddle game with a grumpy troll&gt;
+What the AI does in it: &lt;for example: the troll reacts to my answers and gives hints&gt;
+From the internet, the app needs: nothing
 
 Rules:
-- One self-contained HTML file. Copy the Starter Block verbatim, with its two SDK lines (the extension copy, then the official URL).
-- Fallback first: every AI stage has a local or scripted path, and the app works with no brain at all.
-- Use only documented methods, options and result fields (see the run() result table). Read image results from data[0].bytes.
+1. First read https://bringyourownbrain.org/llms.txt and https://bringyourownbrain.org/documentation.html. Use only what they document. If you can't open them, tell me instead of guessing.
+2. Give me one complete .html file with everything inside it: plain CSS and JavaScript, system fonts. No Tailwind, no CDN, no API keys, no accounts. If a library is really needed, put its code in the file with its license notice.
+3. Copy this safety line exactly, right after the charset line in &lt;head&gt;. If I listed something from the internet, add only that address, and tell me which one:
+&lt;meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; frame-src https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; form-action 'none'; base-uri 'none'"&gt;
+4. Load the SDK with exactly these two lines, in this order:
+&lt;script src="chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js"&gt;&lt;/script&gt;
+&lt;script src="https://bringyourownbrain.org/byob-web-sdk-v3.5.js"&gt;&lt;/script&gt;
+5. The app must work without the AI and never wait for it. Use the AI as soon as it connects, even in the middle of a game. Ask it for one or two short sentences, with enough max_tokens to finish them.
+6. Always show which one is talking: "Local AI" or "Scripted". Never quietly replace something I asked for with a fake or simulated version. If you can't build it as asked, stop, tell me why, and ask me what to do.
+7. Make it work well on phones and computers, with controls that are easy to use on a touch screen.
+8. Include the app facts block described in llms.txt, filled in truthfully.
+9. I may not know how to code, so use plain words and keep your replies short.
+
+After each version, tell me what you tested and what you didn't. Then suggest up to three features, or tell me if you think it's ready to publish on itch.io. Let me choose. When I say it's ready, offer a simple step-by-step guide: create an HTML project, upload the file, tick "This file will be played in the browser", answer the AI question honestly, test it as a draft, then make it public. If I'm on a phone, tell me the AI may only connect after the file is on itch.io, not when I open the download.</code></pre>
+            <p>If the AI shows you code instead of a file, copy all of it into a text file and save it with a name that ends in <code>.html</code>.</p>
+            <h3>If you do write code</h3>
+            <p>Use the prompt above, and add the lines you need:</p>
+            <pre><code>Models it may use, by role: &lt;e.g. text-generation for the story, image-generation for one picture, tts for one spoken line&gt;
+- Copy the Starter Block verbatim. Use only documented methods, options and result fields (see the run() result table). Read image results from data[0].bytes.
 - Wrap every chat()/run() in a timeout that calls .cancel(). Nothing in the UI waits on the AI.
 - Model text goes through validation and textContent only. Never innerHTML, never eval.
 - Follow the Tips: priorities (T2), state hook (T3), JSON (T4), watchdog timeouts (T5), context budget (T6), bare #ai-connector (T8).
@@ -1370,7 +1393,7 @@ job.catch(function (err) { if (err.timedOut) { /* show err.partial if useful, el
             <h3>T9. Ship one file</h3>
             <ul>
                 <li>Deliver one self-contained <code>.html</code> file: no build step, no framework required. Remove builder leftovers such as <code>package.json</code>, <code>metadata.json</code> or empty <code>App.tsx</code> from a project template; they may describe a different app or ask for permissions it never uses.</li>
-                <li>Prefer system fonts, so the app looks right offline. If you use web fonts, keep a system fallback.</li>
+                <li>Use plain CSS and JavaScript and system fonts. Load nothing from a CDN: a page that needs one looks broken offline, and the <a href="#safe-apps">strict policy</a> blocks it. If a library is really needed, put its code in the file and keep its license notice.</li>
                 <li>Label every input and button for screen readers, and keep everything usable from the keyboard.</li>
             </ul>
 
@@ -1382,9 +1405,122 @@ job.catch(function (err) { if (err.timedOut) { /* show err.partial if useful, el
                 <li>Every <code>chat()</code> or <code>run()</code> has a watchdog or timeout that calls <code>.cancel()</code> (T5).</li>
                 <li>JSON is parsed and checked field by field (T4); model text reaches the page only through <code>textContent</code>.</li>
                 <li>Context stays within the budget (T6); extension-only options are used only when <code>brain.mode === 'extension'</code>.</li>
+                <li>The <a href="#safe-apps">strict policy</a> is in the <code>&lt;head&gt;</code>, no other address is allowed unless the user agreed, and the app looks right with the network off.</li>
+                <li>The app shows whether each line is &ldquo;Local AI&rdquo; or &ldquo;Scripted&rdquo;, and nothing was replaced quietly.</li>
+                <li>The <a href="#app-facts">app facts block</a> is there and true.</li>
                 <li>No CSS on <code>#ai-connector</code> (T8); one file (T9); the <code>ASSUMPTIONS</code> comment is there (T1).</li>
                 <li>Your reply says what you verified and that the AI path was not run against a real brain (rule 6).</li>
             </ol>
+        </section>
+        <section id="safe-apps">
+            <h2>24. Safe Apps</h2>
+            <p>An app that uses local AI should keep its promise: what people type stays with them. These habits make an app much <em>safer</em>. No single one makes it safe on its own.</p>
+
+            <h3>Start with a strict policy</h3>
+            <p>A Content Security Policy (CSP) is one line that tells the browser what a page may load and contact. This one allows the BYOB SDK and its connect box, and nothing else. Put it right after the charset line in the <code>&lt;head&gt;</code>, before any script:</p>
+            <pre><code>&lt;meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; frame-src https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; form-action 'none'; base-uri 'none'"&gt;</code></pre>
+            <ul>
+                <li><strong>What it blocks:</strong> requests, scripts, fonts, images and forms that go to any other website. That includes code that was added by mistake.</li>
+                <li><strong>Existing cloud code still works with <a href="#patchfetch">patchFetch</a>:</strong> it answers inside the page, so nothing has to go out.</li>
+                <li><strong>Why <code>'unsafe-inline'</code> is there:</strong> a one-file app has its own code in the page. The policy can&rsquo;t tell your inline code from someone else&rsquo;s, so the text rules below still matter.</li>
+            </ul>
+            <p><strong>Tested</strong> in Chrome with SDK v3.5: the connect box loads from the website and from the extension, on a web page and in a local file, and requests to other sites are blocked. Not tested yet: a full conversation with a real model under this policy, itch.io and phones.</p>
+
+            <h3>If the app needs something from the internet</h3>
+            <p>Allow that one address and nothing else. For example, an app that looks up Wikipedia articles changes one part:</p>
+            <pre><code>connect-src https://en.wikipedia.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg;</code></pre>
+            <ul>
+                <li>To show pictures from an address, add it to <code>img-src</code> too. Never use <code>*</code> or a bare <code>https:</code>.</li>
+                <li>Only do this when the user asks for it, or when the app can&rsquo;t do its job without it.</li>
+                <li>Say in the app what goes out, to whom and why, and ask before sending anything the user typed.</li>
+                <li>If the lookup fails, say so. Never fill the gap with made-up results.</li>
+            </ul>
+
+            <h3>Show which one is talking</h3>
+            <p>Every app has two modes: scripted lines without AI, and real AI through the SDK. People should always know which one they are reading, so label each line:</p>
+            <pre><code>&lt;p&gt;&lt;span id="who"&gt;Scripted&lt;/span&gt;: &lt;span id="line"&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;script&gt;
+function showLine(text, fromAI) {
+  document.getElementById('who').textContent = fromAI ? 'Local AI' : 'Scripted';
+  document.getElementById('line').textContent = text;      // textContent, never innerHTML
+}
+&lt;/script&gt;</code></pre>
+            <p>Call <code>showLine(text, true)</code> only with text that came from <code>brain.chat()</code>.</p>
+
+            <h3>Treat outside text as untrusted</h3>
+            <ul>
+                <li><strong>That means text from the internet, from other people, and from the AI.</strong> Show it with <code>textContent</code> and never run it as code (<a href="#validation">Data Validation</a>).</li>
+                <li><strong>A web page can hide instructions for the AI.</strong> This is called prompt injection. If your app feeds outside text to the model, the reply may follow that text instead of you.</li>
+                <li><strong>So the AI&rsquo;s words never decide anything important.</strong> Your own code decides what to save, delete, open or send, and asks the user first.</li>
+            </ul>
+
+            <h3>Keep secrets out of the page</h3>
+            <p>Anyone can read the code of a web page, including any API key or password in it. Local AI needs no key. If another service needs one, that part belongs on a server, not in the page.</p>
+
+            <h3>What a policy can&rsquo;t do</h3>
+            <ul>
+                <li>It doesn&rsquo;t stop a link or a page change from carrying data in its address. Don&rsquo;t build links out of what people type.</li>
+                <li>It doesn&rsquo;t make bad code good. Whoever writes the page also writes its policy, so only use apps you trust.</li>
+                <li>It doesn&rsquo;t cover the website you publish on, which can add its own scripts, logs and cookies.</li>
+            </ul>
+        </section>
+
+        <section id="app-facts">
+            <h2>25. The App Facts Block</h2>
+            <p>A small block of facts that an app carries about itself, so people, AI assistants and app directories can see what it needs without guessing. It goes in the <code>&lt;head&gt;</code> and changes nothing about how the app runs. The first part uses the public <a href="https://schema.org/WebApplication" target="_blank" rel="noopener">schema.org</a> format. The <code>byob</code> part is ours.</p>
+            <pre><code>&lt;script type="application/ld+json" id="byob-app"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Riddle Troll",
+  "description": "Answer riddles to get past a grumpy troll.",
+  "applicationCategory": "GameApplication",
+  "author": { "@type": "Person", "name": "Your name" },
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "isAccessibleForFree": true,
+  "dateCreated": "2026-12-30",
+  "dateModified": "2026-12-30",
+  "byob": {
+    "factsVersion": 1,
+    "sdk": "3.5",
+    "type": "game",
+    "ai": "optional",
+    "roles": ["text-generation"],
+    "extension": "optional",
+    "nativeCompanion": "no",
+    "internet": "none",
+    "addresses": [],
+    "devices": ["phone", "computer"],
+    "input": ["touch", "keyboard"],
+    "madeWith": "ai",
+    "aiService": "ChatGPT",
+    "tested": "Played on an Android phone in Chrome, with and without AI"
+  }
+}
+&lt;/script&gt;</code></pre>
+            <table>
+                <tr><th>Field in <code>byob</code></th><th>Values</th><th>Meaning</th></tr>
+                <tr><td><code>factsVersion</code></td><td><code>1</code></td><td>The version of this format</td></tr>
+                <tr><td><code>sdk</code></td><td><code>"3.5"</code></td><td>The BYOB SDK version the app was built for</td></tr>
+                <tr><td><code>type</code></td><td><code>"game"</code>, <code>"app"</code>, <code>"tool"</code></td><td>What kind of thing it is</td></tr>
+                <tr><td><code>ai</code></td><td><code>"optional"</code>, <code>"required"</code></td><td>Whether it works without AI. BYOB apps should: use <code>"required"</code> only if it really can&rsquo;t</td></tr>
+                <tr><td><code>roles</code></td><td>a list of <a href="#v31">roles</a></td><td>Which AI abilities it uses</td></tr>
+                <tr><td><code>extension</code>, <code>nativeCompanion</code></td><td><code>"no"</code>, <code>"optional"</code>, <code>"required"</code></td><td>Whether it needs them. Anything beyond text chat needs the extension</td></tr>
+                <tr><td><code>internet</code></td><td><code>"none"</code>, <code>"optional"</code>, <code>"required"</code></td><td>What the app itself needs once it is open. This is not about the AI: see below</td></tr>
+                <tr><td><code>addresses</code></td><td>a list, for example <code>[{ "url": "https://en.wikipedia.org", "why": "Looks up articles" }]</code></td><td>Every outside address the app contacts. It should match the app&rsquo;s <a href="#safe-apps">policy</a></td></tr>
+                <tr><td><code>devices</code></td><td><code>"phone"</code>, <code>"computer"</code></td><td>Where it works well</td></tr>
+                <tr><td><code>input</code></td><td><code>"touch"</code>, <code>"keyboard"</code>, <code>"mouse"</code>, <code>"voice"</code></td><td>How people control it</td></tr>
+                <tr><td><code>madeWith</code></td><td><code>"ai"</code>, <code>"hand"</code>, <code>"both"</code></td><td>How it was made</td></tr>
+                <tr><td><code>aiService</code></td><td>for example <code>"ChatGPT"</code></td><td>Which AI helped, if the maker wants to say</td></tr>
+                <tr><td><code>tested</code></td><td>a short sentence</td><td>What was really tried, on which device</td></tr>
+            </table>
+            <ul>
+                <li><strong>Always fill in:</strong> <code>name</code>, <code>factsVersion</code>, <code>sdk</code>, <code>type</code>, <code>ai</code> and <code>internet</code>. Leave out anything you don&rsquo;t know. A missing fact is better than a wrong one.</li>
+                <li><strong>Age guidance:</strong> add schema.org&rsquo;s <code>"typicalAgeRange"</code> to the first part, for example <code>"13-"</code> for 13 and over. The connect box has its own notice about age.</li>
+                <li><strong>The AI needs the internet once:</strong> the model has to be downloaded first. After that, using the AI offline needs the extension.</li>
+                <li><strong>These are the maker&rsquo;s own words.</strong> Nobody has checked them. If you show them somewhere, say so.</li>
+                <li><strong>Nothing reads this block yet.</strong> The marketplace still works out what an app needs from its code and its GitHub topics.</li>
+            </ul>
         </section>
         <footer style="border-top:1px solid var(--border);margin-top:4rem;padding-top:2rem;font-size:.9rem">
           <p style="margin-top:1.2rem">Vibe-coded with AI. Deployment managed by Claude (AI) and Joshua (Responsible Human): every change is reviewed and approved by a human before it goes live.</p>

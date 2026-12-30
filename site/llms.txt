@@ -35,6 +35,54 @@ Status: open alpha. SDK 3.5.0, extension 0.3.5.
 10. Follow the TIPS section below (T1-T10). Where these docs do not settle a choice, do not invent: use the documented fallback, list the choice in an
    ASSUMPTIONS comment at the top of the file, and tell the user (ask first if it changes what the app does).
 
+11. NO SILENT WORKAROUNDS. If something can't be built as asked: stop, say why in plain words, ask. Never quietly swap in a fake or simulated version, never present a
+   scripted line as AI, never show made-up data when a lookup fails. Label every line in the app: "Local AI" (text that came from brain.chat()) or "Scripted".
+12. NOTHING FROM OUTSIDE BY DEFAULT. One file with everything inside: plain CSS/JS, system fonts. No Tailwind, no CDN, no web fonts, no trackers, no API keys.
+   A library that is really needed goes in the file with its licence notice. Copy the strict policy below. Allow an outside address only if the user asks for it or
+   the app can't do its job without it; then add that ONE address and tell the user. Never use * or a bare https:.
+
+## Strict policy: copy this line exactly, right after <meta charset> and before any script
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; frame-src https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; form-action 'none'; base-uri 'none'">
+Outside lookup agreed with the user: add only that address, e.g. connect-src https://en.wikipedia.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; (pictures: img-src too).
+patchFetch needs no extra address. Say in the app what goes out, to whom and why; ask before sending anything the user typed.
+Text from the internet, other people or the AI is untrusted (prompt injection): textContent only, never run it, and never let it decide what to save, delete, open or send.
+The policy can't stop data carried in a link's address: don't build links out of what people type. Say "safer", not "safe".
+
+## App facts block: put this in <head> and fill it in truthfully (details: section 25 of the guide)
+<script type="application/ld+json" id="byob-app">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Riddle Troll",
+  "description": "Answer riddles to get past a grumpy troll.",
+  "applicationCategory": "GameApplication",
+  "author": { "@type": "Person", "name": "Your name" },
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "isAccessibleForFree": true,
+  "dateCreated": "2026-12-30",
+  "dateModified": "2026-12-30",
+  "byob": {
+    "factsVersion": 1,
+    "sdk": "3.5",
+    "type": "game",
+    "ai": "optional",
+    "roles": ["text-generation"],
+    "extension": "optional",
+    "nativeCompanion": "no",
+    "internet": "none",
+    "addresses": [],
+    "devices": ["phone", "computer"],
+    "input": ["touch", "keyboard"],
+    "madeWith": "ai",
+    "aiService": "ChatGPT",
+    "tested": "Played on an Android phone in Chrome, with and without AI"
+  }
+}
+</script>
+Always: name, factsVersion, sdk, type (game|app|tool), ai (optional|required), internet (none|optional|required: the app itself, not the model download).
+extension / nativeCompanion: no|optional|required. addresses: [{ "url": "https://...", "why": "..." }], matching the policy. madeWith: ai|hand|both.
+devices: phone, computer. input: touch, keyboard, mouse, voice. Leave out what you don't know (dates included). Never write "tested" for something nobody tried.
+
 ## API (complete)
 new BringYourOwnBrainWeb({ container, width, height, onState(state,msg), onChunk(text), hubUrl, useExtension, extensionId,
                            requires, prefers, onModelMismatch(status), bannerWidth, bannerHeight })
@@ -186,10 +234,11 @@ T6  Context budget: on the web hub the model size is unknown (countTokens/getMod
 T7  getCapabilities() on the web hub: roles = { 'text-generation': { ready:true, installed:null, model:null, maxContext:null } }. Label by brain.mode.
 T8  NO CSS on #ai-connector (the SDK sizes and grows it). Spacing goes on a plain wrapper/sibling (no transform/filter/contain/will-change/z-index).
 T9  Ship ONE self-contained .html (no build, no framework). Remove template leftovers (package.json, metadata.json, empty App.tsx: they may describe another
-    app or ask for permissions). Prefer system fonts (offline). Label inputs; keyboard usable.
+    app or ask for permissions). Plain CSS/JS and system fonts, nothing from a CDN (rule 12). Label inputs; keyboard usable.
 T10 Self-check before delivering: Starter Block verbatim + both SDK tags (extension copy, then official URL) | works fully with no brain | T2 priorities, input never locks, Stop cancels |
     every chat()/run() has a watchdog/timeout calling .cancel() | JSON checked per field, textContent only | context within budget, extension-only options
-    only when brain.mode === 'extension' | bare #ai-connector | one file | ASSUMPTIONS comment | reply says what was verified (no real brain was run).
+    only when brain.mode === 'extension' | strict policy in <head>, looks right with the network off | "Local AI"/"Scripted" labels |
+    facts block filled in truthfully | bare #ai-connector | one file | ASSUMPTIONS comment | reply says what was verified (no real brain was run).
 
 ## Pattern: a multi-model app (text -> image -> voice -> short clip; see guide section 21)
 function withTimeout(job, ms) { var t; var to = new Promise(function (_, rej) { t = setTimeout(function () { try { job.cancel(); } catch (e) {} rej(new Error('timeout')); }, ms); });
