@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy and cookies · bringYourOwnBrain</title>
+<meta name="description" content="What bringyourownbrain.org, the web SDK and the extension do with your information, which cookies can appear, and how to remove stored data.">
+<link rel="canonical" href="https://bringyourownbrain.org/privacy.html">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24">
+<style>
+:root{--bg:#0f1115;--surface:#1a1d24;--text:#e2e8f0;--muted:#94a3b8;--primary:#00ffcc;--warn:#fbbf24;--border:#334155;--code:#0b0c10;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--primary)}
+.wrap{max-width:900px;margin:0 auto;padding:0 1.25rem}
+header{padding:3rem 0 1.5rem}
+.brand{font-weight:800;letter-spacing:-.5px;font-size:1.05rem;margin-bottom:1.5rem}.brand span{color:var(--primary)}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;color:#fff;margin-bottom:.75rem}
+.lead{font-size:1.1rem;color:var(--muted);max-width:46rem}
+section{padding:1.6rem 0;border-top:1px solid var(--border)}
+h2{font-size:1.35rem;color:#fff;margin-bottom:.6rem}
+p,li{color:var(--muted)}p+p{margin-top:.6rem}
+ol,ul{padding-left:1.4rem}li{margin:.3rem 0}
+strong{color:var(--text)}
+code{font-family:var(--mono);font-size:.88em;color:#6ee7b7}
+.callout{background:var(--surface);border-left:4px solid var(--primary);border-radius:0 10px 10px 0;padding:1rem 1.2rem;margin-top:1.2rem}
+.callout p,.callout li{color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:.5rem 0}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--muted)}
+th{color:#fff}
+td:first-child{color:var(--text);width:34%}
+footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center}
+footer a{margin:0 .6rem}
+h3{font-size:1.05rem;color:#fff;margin:1rem 0 .35rem}
+nav.toc{margin-top:1rem;font-size:.95rem}nav.toc a{margin-right:1rem;display:inline-block}
+code,td,a{overflow-wrap:anywhere}
+@media(max-width:640px){table{font-size:.9rem}th,td{padding:.5rem .4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">bringYour<span>OwnBrain</span>&trade;</div>
+  <h1>Privacy and cookies</h1>
+  <p class="lead">We aim to put privacy first in everything we build, this website included. This page says what happens to your information, in plain words. In effect from December 29, 2026.</p>
+  <div class="callout">
+    <p><strong>The short version</strong></p>
+    <ul>
+      <li>The AI runs on your device. Your prompts and its answers are not sent to us.</li>
+      <li>Our web SDK tracks nothing and shows no ads.</li>
+      <li>Our own code on this website sets no cookies and has no trackers. We count visits from the server&rsquo;s own logs.</li>
+      <li>We will never sell your personal information or share it for advertising. We collect as little as we can, so there is little to lose or leak.</li>
+      <li>Like any website, the server that hosts this one keeps basic visit logs.</li>
+    </ul>
+  </div>
+  <nav class="toc" aria-label="On this page"><a href="#site">This website</a> <a href="#cookies">Cookies</a> <a href="#later">Our cookie rule</a> <a href="#sdk">SDK and AI page</a> <a href="#extension">Extension</a> <a href="#contact">Contacting us</a> <a href="#rights">Your choices</a></nav>
+</header>
+
+<section id="site">
+  <h2>This website</h2>
+  <p>This page covers bringyourownbrain.org. You can read everything here without an account, and we don&rsquo;t ask for your name or email.</p>
+  <p><strong>Server logs.</strong> Our web hosting company records basic details of each request: your IP address, the time, the page or file, your browser, and often the address of the site that sent you. We use this to keep the site running, fix problems and stop abuse. The hosting company keeps these logs under its own policies.</p>
+  <p><strong>Visit statistics.</strong> We use AWStats, a tool on the server that turns those logs into totals, such as how many visits a page gets, which browsers people use and which sites send them. It adds nothing to the pages and sets no cookies. We use no other analytics.</p>
+  <p><strong>Links.</strong> We link to our own sites (freeartificialintelligence.org and hackathon.games) and to others such as GitHub. Each has its own privacy practices.</p>
+</section>
+
+<section id="cookies">
+  <h2>Cookies</h2>
+  <p>A cookie is a small note a website stores in your browser. Our own code on this website sets none. Cookies could still come from the services that deliver the site:</p>
+  <table>
+    <tr><th>From</th><th>What it does</th></tr>
+    <tr><td>Our hosting company</td><td>It can add its own script to web pages to measure how fast they load. That script sets cookies whose names start with <code>_tccl</code>, with random visitor and visit numbers. It is not part of our code and we don&rsquo;t want it here. If you see one of these cookies on this site, please <a href="#contact">tell us</a>. The page that runs the AI blocks that script.</td></tr>
+    <tr><td>A security service, such as Cloudflare</td><td>If one protects the site, it can set cookies such as <code>__cf_bm</code> or <code>cf_clearance</code> to tell people from bots. This site did not use Cloudflare on December 29, 2026. Our contact page, on freeartificialintelligence.org, does go through Cloudflare.</td></tr>
+  </table>
+  <p>You can delete or block cookies in your browser settings. This site works without them. The page that runs the AI does need browser storage, which is different and is <a href="#sdk">explained below</a>.</p>
+</section>
+
+<section id="later">
+  <h2>Our rule: no unnecessary cookies</h2>
+  <p>We keep this site free of any cookie it doesn&rsquo;t need. The only ones we would accept are those a security service needs to protect the site or keep it running.</p>
+  <ul>
+    <li>No Google Analytics or similar trackers, and no advertising cookies.</li>
+    <li>No embedded videos, social media widgets or other outside content that could set cookies.</li>
+  </ul>
+  <p>If that ever has to change, we will say so on this page and in the public <a href="changelog.html">changelog</a> first, and ask for your permission where the law requires it.</p>
+</section>
+
+<section id="sdk">
+  <h2>The web SDK and the page that runs the AI</h2>
+  <p>Many apps use our SDK. If you don&rsquo;t have the extension, the app shows a page from this website, inside the app, that runs the AI on your device.</p>
+  <ul>
+    <li><strong>No tracking and no ads.</strong> The SDK stores nothing and reports nothing. The AI page has a few buttons that link to our own sites, such as the apps directory.</li>
+    <li><strong>We don&rsquo;t get your prompts.</strong> The AI page doesn&rsquo;t send them to us or to any outside company. But <strong>the app you are using can see what you type into it</strong> and what the AI answers. We don&rsquo;t control other people&rsquo;s apps, so check the privacy notice of the app.</li>
+    <li><strong>Our server logs still apply.</strong> Your browser fetches the SDK and the AI page from this website, so the logs can show your IP address and which site you were using.</li>
+    <li><strong>Downloads come from other companies.</strong> The model comes from <a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face</a>, the AI engine from <a href="https://www.jsdelivr.com/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr</a> and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a>. Like any download, they can see your IP address, your browser and the file you asked for. They don&rsquo;t get your prompts.</li>
+  </ul>
+  <h3>What the AI page stores in your browser</h3>
+  <p>This stays on your device and is not sent to us.</p>
+  <table>
+    <tr><th>What</th><th>Why</th></tr>
+    <tr><td>The model files</td><td>So you don&rsquo;t download them every time</td></tr>
+    <tr><td>Which model you chose<br><code>byob_installed_model</code>, <code>byob_activeTier</code></td><td>To load the right one</td></tr>
+    <tr><td>That you accepted the notice and finished setup<br><code>byob_notice_ack</code>, <code>byob_onboarded</code></td><td>So it doesn&rsquo;t ask every time</td></tr>
+    <tr><td>Which sites you allowed<br><code>byob_authorized_origins</code>, <code>byob_seen</code></td><td>So other sites have to ask first</td></tr>
+    <tr><td>Simple counters of your AI use<br><code>byob_cmr</code></td><td>To show you your own totals</td></tr>
+    <tr><td>Your place in the setup<br><code>byob_wiz</code></td><td>To continue where you were. It ends with the browser tab</td></tr>
+  </table>
+  <p><strong>To remove it:</strong> on the AI page, <strong>Forget this site</strong> removes your permission for the app you are in, and <strong>Uninstall model</strong> deletes the model and all your site permissions. Clearing the browser&rsquo;s data for bringyourownbrain.org removes everything.</p>
+</section>
+
+<section id="extension">
+  <h2>The extension and the Native Companion</h2>
+  <ul>
+    <li>The Free Artificial Intelligence&trade; extension runs the AI on your device. It doesn&rsquo;t send us your prompts, chats or files, and it has no analytics.</li>
+    <li>It keeps its models, your settings, the sites you allowed and simple counters on your device. It doesn&rsquo;t save your conversations.</li>
+    <li>It downloads models and a small news file from Hugging Face, which can see those requests like any download.</li>
+    <li><strong>Report a bug</strong> makes a report on your device. It has no chats, prompts, site names or tokens. Nothing is sent unless you copy it and send it yourself.</li>
+    <li>The optional Native Companion runs on your computer, downloads models from Hugging Face, and keeps its models, settings, logs and a private token there.</li>
+  </ul>
+</section>
+
+<section id="contact">
+  <h2>When you contact us</h2>
+  <p>Email <a href="mailto:admin@freeartificialintelligence.org">admin@freeartificialintelligence.org</a> or use the <a href="https://freeartificialintelligence.org/contact/">contact page</a>. We use what you send to answer you and fix the problem, and keep it only as long as we need it for that.</p>
+  <p><strong>GitHub reports are public.</strong> Anyone can read them, along with your GitHub name. Please leave out passwords, API keys and private chats. If something is private, use email.</p>
+</section>
+
+<section id="rights">
+  <h2>Your choices</h2>
+  <p>You can ask what personal information we have about you, or ask us to correct or delete it. Email us from the address you used before, so we can find it. Depending on where you live, the law may give you more rights, including the right to complain to your local privacy authority.</p>
+  <p>Most of the data described here is on your own device, where we can&rsquo;t see it or delete it. You can, with the steps above.</p>
+  <p><strong>Children.</strong> This website is written for developers. The AI feature is for people 18 and over, or younger people whose parent or guardian has agreed. We don&rsquo;t knowingly collect personal information from children. If you think a child has sent us some, tell us and we will delete it.</p>
+  <p><strong>Changes.</strong> When this page changes, the public <a href="changelog.html">changelog</a> says what changed and when.</p>
+  <p>See also our <a href="terms.html">Terms of Service</a>.</p>
+</section>
+
+
+<footer>
+  <a href="index.php">Docs home</a>
+  <a href="documentation.html">Documentation</a>
+  <a href="terms.html">Terms</a>
+  <p style="margin-top:.8rem">bringYourOwnBrain SDK v3.5: the SDK and extension are Apache-2.0.</p>
+  <p style="margin-top:1.2rem">Vibe-coded with AI. Deployment managed by Claude (AI) and Joshua (Responsible Human): every change is reviewed and approved by a human before it goes live.</p>
+  <p style="margin-top:.8rem"><a href="https://freeartificialintelligence.org/contact/">Report a bug</a> <a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/issues">Report it on GitHub</a> <a href="changelog.html">Changelog</a></p>
+  <p style="margin-top:.8rem;font-size:.85rem"><!--stamp-->Last updated: see the changelog<!--/stamp--></p>
+</footer>
+
+</div>
+</body>
+</html>
