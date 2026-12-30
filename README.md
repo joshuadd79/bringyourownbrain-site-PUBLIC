@@ -72,4 +72,4 @@ Issues are public. Please leave out passwords, API keys and private chats. For s
 
 ## License
 
-[Apache License 2.0](LICENSE). The project's names are not part of the license: see the [trademark notes](site/TRADEMARKS.md).
+[Apache License 2.0](LICENSE), with credits in [NOTICE](NOTICE). The project's names are not part of the license: see the [trademark notes](site/TRADEMARKS.md).
