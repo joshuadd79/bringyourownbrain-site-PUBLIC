@@ -50,6 +50,24 @@ footer a{margin:0 .6rem}
 <section>
   <article class="entry">
     <time datetime="2026-12-30">December 30, 2026</time>
+    <h2>Files opened on an Android phone, and old help links</h2>
+    <p>An app opened straight from a phone&rsquo;s downloads could be played, but its AI couldn&rsquo;t connect. The page that runs the AI only answered websites and files on a computer.</p>
+    <h3>Changed</h3>
+    <ul>
+      <li>The AI page now also answers files opened on Android (<code>content://</code>). It still asks for permission first, and it still refuses website frames that hide their address.</li>
+      <li>When a page can&rsquo;t connect, the message now says how the browser describes that page, so a screenshot is enough to find the cause.</li>
+      <li>The extension links to the Native Companion guide and the known issues at an old address. Those links now lead to the right pages.</li>
+    </ul>
+    <h3>Tested</h3>
+    <p>In Chrome, websites and local files connect as before, an imitated Android page gets an answer and the permission question, and a hidden website frame gets nothing. The redirects and all existing server rules were checked on a test server. <strong>Not tested yet: a real Android phone.</strong></p>
+    <dl>
+      <dt>Prepared by</dt><dd>Claude (AI)</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
+      <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/17">Pull request #17</a></dd>
+    </dl>
+  </article>
+  <article class="entry">
+    <time datetime="2026-12-30">December 30, 2026</time>
     <h2>Make an app without code, right from the home page</h2>
     <p>The top of the home page now helps people make something, share the project, or go and play.</p>
     <h3>Added</h3>

@@ -286,11 +286,15 @@ const clearWiz = () => { try { sessionStorage.removeItem(WIZ); } catch {} };
 
 // Dec 17 fix: a local file:/// app has the opaque origin "null", and postMessage(msg, 'null') throws (seen Dec 16: 44 errors, no
 // handshake). For that case only, reply with '*'; it still goes only to window.parent, which the HELLO check below confirmed is a local file.
-function toParent(msg) { if (inIframe && parentOrigin) window.parent.postMessage({ ...msg }, parentOrigin === 'null' ? '*' : parentOrigin); }
+function toParent(msg) { if (inIframe && parentOrigin) window.parent.postMessage({ ...msg }, /^https?:\/\//.test(parentOrigin) ? parentOrigin : '*'); }
 // Local files must keep working (owner rule). A sandboxed frame on a website ALSO shows "null": refuse that one, so it can't borrow
 // the approval given to local files. Chrome tells them apart with location.ancestorOrigins ("file://" vs "null"). Other browsers can't tell: allow, as before.
-function parentIsLocalFile() { const a = location.ancestorOrigins; if (!a || !a.length) return true; return a[0] === 'file://'; }
-const originLabel = (o) => (o === 'null' ? 'This local file (file://)' : o);
+function parentIsLocalFile() { const a = location.ancestorOrigins; if (!a || !a.length) return true; return a[0] === 'file://' || isContentUrl(a[0]); }
+// Dec 30: a file opened on an Android phone is a content:// page. We don't know yet whether Chrome shows this frame "content://..." or "null"
+// as the sender, so both are handled. A website can't pretend to be content://: the browser sets these labels, not the page.
+function isContentUrl(o) { return /^content:\/\//.test(o || ''); }
+let refused = '';   // how the browser named a page we did not answer; shown in the notice, so a screenshot is enough to find the cause
+const originLabel = (o) => (o === 'null' || isContentUrl(o) ? 'A file on this device' : o);
 
 function show(n) {
   if (n === 6 || n === 7) renderCmr();
@@ -323,7 +327,10 @@ async function hasStorageAccess() {
 window.addEventListener('message', (e) => {
   if (!inIframe || e.source !== window.parent || !e.data) return;
   if (e.data.type === 'BYOB_HELLO') {
-    if (!/^https?:\/\//.test(e.origin) && !(e.origin === 'null' && parentIsLocalFile())) return;
+    if (!/^https?:\/\//.test(e.origin) && !isContentUrl(e.origin) && !(e.origin === 'null' && parentIsLocalFile())) {
+      refused = (e.origin + ' / ' + ((location.ancestorOrigins && location.ancestorOrigins[0]) || 'unknown')).slice(0, 90);
+      return;
+    }
     parentOrigin = e.origin;
     toParent({ type: 'BYOB_UI', action: document.body.classList.contains('expanded') ? 'expand' : 'collapse' });
     toParent({ type: 'BYOB_STATE', state: ready ? 'ready' : 'idle' });
@@ -364,7 +371,7 @@ async function startFlow() {
 
 function consentStage() {
   const o = siteOrigin();
-  if (!o) { notice('Waiting for game page. Try again in a moment.'); show(1); return; }
+  if (!o) { notice(refused ? 'This kind of page can\'t connect. The browser calls it: ' + refused : 'Waiting for game page. Try again in a moment.'); show(1); return; }
   if (isAuthorized(o)) return grant(o, true); // authorized on an earlier visit
   $('captchaWrap').style.display = 'none';
   $('consentOrigin').textContent = originLabel(o);
