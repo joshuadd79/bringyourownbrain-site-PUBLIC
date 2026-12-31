@@ -50,6 +50,25 @@ footer a{margin:0 .6rem}
 <section>
   <article class="entry">
     <time datetime="2026-12-30">December 30, 2026</time>
+    <h2>Files opened on a phone: tested, and a clearer message</h2>
+    <p>Today&rsquo;s earlier change was meant to let the AI connect in an app opened straight from a phone&rsquo;s downloads. Joshua tested it on a real Android phone, and it didn&rsquo;t work. Chrome hides the address of such a file completely.</p>
+    <p>We could answer pages with a hidden address, but a website can make a page that looks exactly the same. So we decided not to, and these files stay blocked on purpose.</p>
+    <h3>Changed</h3>
+    <ul>
+      <li>The message now says what to do: put the app on a website, such as itch.io, and open it there.</li>
+      <li>The part of the earlier change that had no effect was removed.</li>
+      <li>The guide, <code>llms.txt</code>, the known issues and the home page now say that this doesn&rsquo;t work, and why.</li>
+    </ul>
+    <h3>Tested</h3>
+    <p>On a real Android phone after the earlier change, a game on itch.io still connected. In Chrome on a computer, websites and local files connect as before, and pages with a hidden address get the new message.</p>
+    <dl>
+      <dt>Prepared by</dt><dd>Claude (AI)</dd>
+      <dt>Reviewed by</dt><dd>Joshua (Responsible Human)</dd>
+      <dt>Full record</dt><dd><a href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC/pull/25">Pull request #25</a></dd>
+    </dl>
+  </article>
+  <article class="entry">
+    <time datetime="2026-12-30">December 30, 2026</time>
     <h2>License and names files cleaned up, one link corrected</h2>
     <h3>Changed</h3>
     <ul>
