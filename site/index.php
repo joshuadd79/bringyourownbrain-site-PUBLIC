@@ -162,6 +162,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
     <textarea id="m-idea" maxlength="400" placeholder="A riddle game where I have to get past a grumpy troll"></textarea>
 
     <label for="m-ai">2. What should the AI do in it?</label>
+    <p class="fine" style="margin:0 0 .6rem">For now, the AI in these apps reads and writes text. It doesn&rsquo;t make pictures, voices or music.</p>
     <div class="chips" role="group" aria-label="Ideas for what the AI could do">
       <button type="button">Play a character</button><button type="button">Give hints</button><button type="button">React to what I do</button><button type="button">Explain things simply</button>
     </div>
@@ -436,7 +437,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
   "4. Load the SDK with exactly these two lines, in this order:",
   "<script src=\"chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js\"><\/script>",
   "<script src=\"https://bringyourownbrain.org/byob-web-sdk-v3.5.js\"><\/script>",
-  "5. The app must work without the AI and never wait for it. Use the AI as soon as it connects, even in the middle of a game. Ask it for one or two short sentences, with enough max_tokens to finish them.",
+  "5. The app must work without the AI and never wait for it. Use the AI as soon as it connects, even in the middle of a game. Ask it for one or two short sentences, with enough max_tokens to finish them. Use text AI only, through brain.chat(): no AI pictures, voice, music or other features, even if the documentation describes them. If my idea needs one, tell me.",
   "6. Always show which one is talking: \"Local AI\" or \"Scripted\". Never quietly replace something I asked for with a fake or simulated version. If you can't build it as asked, stop, tell me why, and ask me what to do.",
   "7. Make it work well on phones and computers, with controls that are easy to use on a touch screen.",
   "8. Include the app facts block described in llms.txt, filled in truthfully.",
