@@ -1,0 +1,16 @@
+bringYourOwnBrain™ (BYOB™): website, documentation and web SDK, including patchFetch™
+Copyright 2026 The Free Artificial Intelligence Authors
+https://bringyourownbrain.org
+
+Licensed under the Apache License, Version 2.0. The full text is in the LICENSE file (LICENSE.txt on the website).
+You may copy, change and redistribute this work, including giving it to an AI assistant, as long as you follow the license
+and keep this notice.
+
+Names: "bringYourOwnBrain", "Bring Your Own Brain", "BYOB", "patchFetch", "Free Artificial Intelligence" and "Free AI" are
+unregistered trademarks of the project's authors. The license does not grant permission to use them (section 6).
+See TRADEMARKS.md.
+
+Portions were written with AI assistance from Claude (Anthropic) and Gemini (Google) and reviewed by Joshua Dungan.
+
+Not included here: the page that runs the AI loads WebLLM and Transformers.js (both Apache License 2.0) from a public
+library host, and AI models from Hugging Face. Each model has its own license.
