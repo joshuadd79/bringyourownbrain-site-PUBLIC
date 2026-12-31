@@ -52,8 +52,8 @@
 body{background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--primary)}
 .wrap{max-width:960px;margin:0 auto;padding:0 1.25rem}
-header.hero{padding:4.5rem 0 3rem;text-align:center}
-.brand{font-weight:800;letter-spacing:-.5px;font-size:1.1rem;margin-bottom:2rem}.brand span{color:var(--primary)}
+header.hero{padding:1.2rem 0 2rem;text-align:center}
+.brand{font-weight:800;letter-spacing:-.5px;font-size:1.1rem;margin-bottom:.8rem}.brand span{color:var(--primary)}
 h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;color:#fff;text-shadow:0 0 30px rgba(0,255,204,.25);margin-bottom:1rem}
 h1 em{font-style:normal;color:var(--primary)}
 .lead{font-size:1.2rem;color:var(--muted);max-width:42rem;margin:0 auto 2rem}
@@ -90,6 +90,34 @@ footer a{margin:0 .6rem}
 .jump{display:flex;gap:.4rem 1.2rem;justify-content:center;flex-wrap:wrap;margin-top:1.8rem;font-size:.95rem}
 .btn.small{padding:.45rem .9rem;font-size:.9rem;font-family:inherit;line-height:1.4;cursor:pointer}
 h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
+.sharebar{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
+.sharebar .btn.small{padding:.3rem .7rem;font-size:.82rem;font-weight:600}
+.sharebar .star{border-color:var(--primary);color:var(--primary)}
+.btn svg{width:1.15em;height:1.15em;fill:currentColor;vertical-align:-.2em;margin-right:.45em}
+.hero h1{margin-top:2.2rem}
+.maker{background:var(--surface);border:1px solid var(--primary);border-radius:16px;padding:1.4rem 1.5rem;margin:0 auto 2rem;max-width:46rem;text-align:left;scroll-margin-top:1rem}
+.maker h2{font-size:1.45rem}
+.maker>p{color:var(--muted);margin-bottom:1rem}
+.maker label,.maker legend{display:block;font-weight:700;color:#fff;margin-bottom:.35rem}
+.maker textarea,.maker input[type=text]{width:100%;background:var(--code);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;font:inherit;font-size:1rem;margin-bottom:.9rem}
+.maker textarea{min-height:4.2rem;resize:vertical}
+.maker fieldset{border:0;margin-bottom:.4rem}
+.maker .opt{display:inline-block;font-weight:400;color:var(--text);margin-right:1.4rem}
+.maker .opt input{margin-right:.4rem;width:1.05rem;height:1.05rem;vertical-align:-.15rem;accent-color:var(--primary)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
+.chips button{background:none;border:1px solid var(--border);border-radius:999px;color:var(--text);padding:.3rem .8rem;font:inherit;font-size:.88rem;cursor:pointer}
+.chips button:hover{border-color:var(--primary)}
+.maker .btns{justify-content:flex-start;margin:.4rem 0 .6rem}
+.maker .btn{font-family:inherit;font-size:1rem;cursor:pointer;line-height:1.4}
+.maker .say{min-height:1.6em;color:var(--primary);margin:0 0 .3rem}
+.maker .fine{font-size:.92rem;color:var(--muted);margin:.4rem 0}
+.maker details{border-top:1px solid var(--border);padding-top:.7rem;margin-top:.7rem}
+.maker summary{cursor:pointer;font-weight:600;color:var(--text)}
+.maker details pre{margin-top:.7rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow-y:auto}
+.maker ol{margin:.7rem 0 0 1.3rem;color:var(--muted)}.maker li{margin:.35rem 0}.maker li strong{color:var(--text)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.play{margin:0 auto 1.8rem}.play p{margin-bottom:.7rem;color:var(--text)}
+.play small{display:block;margin-top:.6rem;color:var(--muted);font-size:.9rem}
 .share{text-align:center;padding-top:1rem}
 .share p{color:var(--muted);margin-bottom:.8rem}
 .big{font-size:1.25rem;line-height:1.5;color:var(--text);max-width:44rem;margin:.3rem 0 .9rem}
@@ -113,14 +141,82 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
 
 <header class="hero">
   <div class="brand">bringYour<span>OwnBrain</span>&trade; <small style="color:var(--muted);font-weight:400;font-size:.8rem">SDK v3.5 open alpha</small></div>
+  <div class="sharebar">
+      <a class="btn small star" href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
+      <button class="btn small js-share" type="button" hidden>Share&hellip;</button>
+      <button class="btn small js-copylink" type="button">Copy link</button>
+      <a class="btn small" href="https://x.com/intent/tweet?text=Local%20AI%20for%20the%20entire%20web&amp;url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">X</a>
+      <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn small" href="https://www.reddit.com/submit?url=https%3A%2F%2Fbringyourownbrain.org%2F&amp;title=Local%20AI%20for%20the%20entire%20web" target="_blank" rel="noopener">Reddit</a>
+      <a class="btn small" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn small" href="https://bsky.app/intent/compose?text=Local%20AI%20for%20the%20entire%20web%20https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">Bluesky</a>
+    </div>
   <h1>Local AI for the entire web.<br><em>One small protocol.</em></h1>
   <p class="lead">An open protocol and a free SDK that bring private, on-device AI to any web page. It runs on hardware people already own, and they stay in control of it. No API keys. No per-token bills.</p>
-  <div class="btns">
-    <a class="btn primary" href="#start">Add it to a page</a>
-    <a class="btn" href="documentation.html">Read the documentation</a>
-    <a class="btn" href="https://freeartificialintelligence.org/marketplace">Browse apps</a>
+
+  <form class="maker" id="make" aria-labelledby="make-title">
+    <h2 id="make-title">Make your own AI app or game. No code needed.</h2>
+    <p>Answer up to three questions and we turn them into a prompt. Take it to ChatGPT, Google&rsquo;s AI or any AI you like, and it writes the app for you. The AI <em>inside</em> your app then runs on each person&rsquo;s own device.</p>
+
+    <label for="m-idea">1. What do you want to make?</label>
+    <textarea id="m-idea" maxlength="400" placeholder="A riddle game where I have to get past a grumpy troll"></textarea>
+
+    <label for="m-ai">2. What should the AI do in it?</label>
+    <div class="chips" role="group" aria-label="Ideas for what the AI could do">
+      <button type="button">Play a character</button><button type="button">Give hints</button><button type="button">React to what I do</button><button type="button">Explain things simply</button>
+    </div>
+    <textarea id="m-ai" maxlength="300" placeholder="Leave it empty and the AI will suggest something"></textarea>
+
+    <fieldset>
+      <legend>3. Does it need anything from the internet?</legend>
+      <label class="opt"><input type="radio" name="net" value="no" checked>No</label>
+      <label class="opt"><input type="radio" name="net" value="yes" id="m-netyes">Yes</label>
+      <input type="text" id="m-net" maxlength="200" placeholder="For example: Wikipedia articles" aria-label="What it needs from the internet" hidden style="margin-top:.6rem">
+    </fieldset>
+
+    <div class="btns">
+      <button class="btn primary" type="button" id="m-copy">Copy the prompt</button>
+      <a class="btn" id="m-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open in ChatGPT</a>
+      <a class="btn" id="m-google" href="https://www.google.com/search?udm=50" target="_blank" rel="noopener noreferrer">Open in Google AI</a>
+    </div>
+    <p class="say" id="m-say" role="status"></p>
+    <noscript><p class="fine">This form needs JavaScript. You can copy the same prompt from the <a href="documentation.html#with-ai">documentation</a>.</p></noscript>
+    <p class="fine"><strong>We never see what you type here.</strong> It goes to ChatGPT or Google only if you open them. We add a few building rules. They tell the AI to keep data inside the app and never to fake its AI.</p>
+    <p class="fine">You get a starter, not a finished product. AI makes mistakes, so try your app before you share it.</p>
+    <details>
+      <summary>See the whole prompt</summary>
+      <pre id="m-prompt" tabindex="0"></pre>
+    </details>
+    <details>
+      <summary>I have my app. How do I play and share it?</summary>
+      <ol>
+        <li><strong>Get the file.</strong> Download the <code>.html</code> file. If the AI only shows code, copy all of it into a text file and save it with a name that ends in <code>.html</code>.</li>
+        <li><strong>Try it.</strong> Open the file on a computer. On an Android phone the app may open, but the AI may not connect until it is on a website.</li>
+        <li><strong>Put it on itch.io.</strong> Make a free account, choose <strong>Create new project</strong>, and set <strong>Kind of project</strong> to <strong>HTML</strong>.</li>
+        <li><strong>Upload the file</strong> and tick <strong>This file will be played in the browser</strong>. Tick <strong>Mobile friendly</strong> if it works on a phone.</li>
+        <li><strong>Answer the question about AI honestly,</strong> and save it as a draft.</li>
+        <li><strong>Test your draft.</strong> Open its page, run it, and press the connect button. The first time, the AI model has to download.</li>
+        <li><strong>Make it public</strong> when you are happy with it.</li>
+      </ol>
+      <p class="fine" style="margin-top:.7rem">Something not working? Tell the AI what happened, in your own words, and ask it to fix the file. itch.io isn&rsquo;t part of this project and can change its steps.</p>
+    </details>
+  </form>
+
+  <div class="play">
+    <p><strong>Rather play than build?</strong> Come and try free games, apps and tools.</p>
+    <div class="btns">
+      <a class="btn" href="https://freeartificialintelligence.org/marketplace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.6 2.6 0 0 1-4.6 1.1L14.8 15H9.2l-1.8 2.5a2.6 2.6 0 0 1-4.6-1.1L2.1 13A5 5 0 0 1 7 7zm0 2.5v1.5H5.5v1.5H7V14h1.5v-1.5H10V11H8.500V9.5zM15.5 10a1.1 1.1 0 1 0 0 2.200 1.1 1.1 0 0 0 0-2.200zm2.5 2a1.1 1.1 0 1 0 0 2.200 1.1 1.1 0 0 0 0-2.200z" fill-rule="evenodd"/></svg>Games</a>
+      <a class="btn" href="https://freeartificialintelligence.org/marketplace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Apps</a>
+      <a class="btn" href="https://freeartificialintelligence.org/marketplace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5.5 5.5 0 0 1-7.3 5.200L6.400 19a2.300 2.300 0 0 1-3.3-3.3l7.3-7.3A5.5 5.5 0 0 1 17.5 3l-3.200 3.200.5 3 3 .5L21 6.5z"/></svg>Tools</a>
+    </div>
+    <small>All three open the Free AI marketplace. New here? Start at <a href="https://freeartificialintelligence.org/">freeartificialintelligence.org</a>.</small>
   </div>
-  <p class="note" style="margin:1.2rem auto 0">This page is for developers. Just want to use it? Start at <a href="https://freeartificialintelligence.org/">freeartificialintelligence.org</a>.</p>
+
+  <div class="btns" aria-label="For developers">
+    <a class="btn" href="#start">Add it to a page</a>
+    <a class="btn" href="documentation.html">Read the documentation</a>
+    <a class="btn" href="llms.txt">llms.txt for coding AIs</a>
+  </div>
   <nav class="jump" aria-label="On this page">
     <a href="#why">Why</a><a href="#data-centers">Data centers</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#protocol">Protocol</a><a href="#apps">Apps</a><a href="#anti-patterns">Anti-patterns</a><a href="#status">What&rsquo;s tested</a>
   </nav>
@@ -309,21 +405,109 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
 
 <section class="share" aria-label="Share this page">
   <p>Know someone who should see this?</p>
-  <div class="btns">
-    <button class="btn small" type="button" id="copy-link">Copy link</button>
-    <a class="btn small" href="https://bsky.app/intent/compose?text=Local%20AI%20for%20the%20entire%20web%20https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">Bluesky</a>
-    <a class="btn small" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">LinkedIn</a>
-    <a class="btn small" href="https://www.reddit.com/submit?url=https%3A%2F%2Fbringyourownbrain.org%2F&amp;title=Local%20AI%20for%20the%20entire%20web" target="_blank" rel="noopener">Reddit</a>
-    <a class="btn small" href="https://x.com/intent/tweet?text=Local%20AI%20for%20the%20entire%20web&amp;url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">X</a>
-  </div>
+    <div class="sharebar">
+      <a class="btn small star" href="https://github.com/joshuadd79/bringyourownbrain-site-PUBLIC" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
+      <button class="btn small js-share" type="button" hidden>Share&hellip;</button>
+      <button class="btn small js-copylink" type="button">Copy link</button>
+      <a class="btn small" href="https://x.com/intent/tweet?text=Local%20AI%20for%20the%20entire%20web&amp;url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">X</a>
+      <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn small" href="https://www.reddit.com/submit?url=https%3A%2F%2Fbringyourownbrain.org%2F&amp;title=Local%20AI%20for%20the%20entire%20web" target="_blank" rel="noopener">Reddit</a>
+      <a class="btn small" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn small" href="https://bsky.app/intent/compose?text=Local%20AI%20for%20the%20entire%20web%20https%3A%2F%2Fbringyourownbrain.org%2F" target="_blank" rel="noopener">Bluesky</a>
+    </div>
 </section>
 </main>
 
 <script>
-document.getElementById('copy-link').addEventListener('click', async function () {
-  try { await navigator.clipboard.writeText('https://bringyourownbrain.org/'); this.textContent = 'Copied'; }
-  catch (e) { this.textContent = 'bringyourownbrain.org'; }
-});
+// Runs in the visitor's browser only. Nothing here is sent to this website.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // The prompt. Keep it the same as the one in documentation.html, section 22.
+  var PROMPT = [
+  "Build me a free AI bringyourownbrain.org app: {IDEA}",
+  "What the AI does in it: {AI}",
+  "From the internet, the app needs: {NET}",
+  "",
+  "Rules:",
+  "1. First read https://bringyourownbrain.org/llms.txt and https://bringyourownbrain.org/documentation.html. Use only what they document. If you can't open them, tell me instead of guessing.",
+  "2. Give me one complete .html file with everything inside it: plain CSS and JavaScript, system fonts. No Tailwind, no CDN, no API keys, no accounts. If a library is really needed, put its code in the file with its license notice.",
+  "3. Copy this safety line exactly, right after the charset line in <head>. If I listed something from the internet, add only that address, and tell me which one:",
+  "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; frame-src https://bringyourownbrain.org chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg; form-action 'none'; base-uri 'none'\">",
+  "4. Load the SDK with exactly these two lines, in this order:",
+  "<script src=\"chrome-extension://nnphjkbancpfcdoiljpagdjpcmjkgbgg/web/byob-web-sdk-v3.5.js\"><\/script>",
+  "<script src=\"https://bringyourownbrain.org/byob-web-sdk-v3.5.js\"><\/script>",
+  "5. The app must work without the AI and never wait for it. Use the AI as soon as it connects, even in the middle of a game. Ask it for one or two short sentences, with enough max_tokens to finish them.",
+  "6. Always show which one is talking: \"Local AI\" or \"Scripted\". Never quietly replace something I asked for with a fake or simulated version. If you can't build it as asked, stop, tell me why, and ask me what to do.",
+  "7. Make it work well on phones and computers, with controls that are easy to use on a touch screen.",
+  "8. Include the app facts block described in llms.txt, filled in truthfully.",
+  "9. I may not know how to code, so use plain words and keep your replies short.",
+  "",
+  "After each version, tell me what you tested and what you didn't. Then suggest up to three features, or tell me if you think it's ready to publish on itch.io. Let me choose. When I say it's ready, offer a simple step-by-step guide: create an HTML project, upload the file, tick \"This file will be played in the browser\", answer the AI question honestly, test it as a draft, then make it public. If I'm on a phone, tell me the AI may only connect after the file is on itch.io, not when I open the download."
+  ];
+  var ONE_LINE = function (s) { return s.replace(/\s+/g, ' ').trim(); };
+
+  function buildPrompt() {
+    var idea = ONE_LINE($('m-idea').value) || $('m-idea').placeholder;
+    var ai = ONE_LINE($('m-ai').value) || 'Suggest something fun or useful it could do, and build your best suggestion.';
+    var net = $('m-netyes').checked ? (ONE_LINE($('m-net').value) || 'Ask me what it needs before you build.') : 'nothing';
+    // One pass, with a function: whatever people type, such as "$1" or "{AI}", stays exactly as they typed it.
+    var fill = { '{IDEA}': idea, '{AI}': ai, '{NET}': net };
+    return PROMPT.join('\n').replace(/\{(IDEA|AI|NET)\}/g, function (m) { return fill[m]; });
+  }
+  function refresh() {
+    var p = buildPrompt(), q = encodeURIComponent(p);
+    $('m-prompt').textContent = p;
+    $('m-chatgpt').href = 'https://chatgpt.com/?q=' + q;
+    $('m-google').href = 'https://www.google.com/search?udm=50&q=' + q;
+  }
+  function say(t) { $('m-say').textContent = t; }
+  function needIdea() {
+    if (ONE_LINE($('m-idea').value)) return false;
+    say('First tell us what you want to make.'); $('m-idea').focus(); return true;
+  }
+  function copy(text, ok, no) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, no); else no();
+  }
+
+  $('make').addEventListener('input', refresh);
+  $('make').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.querySelectorAll('input[name=net]').forEach(function (r) {
+    r.addEventListener('change', function () { $('m-net').hidden = !$('m-netyes').checked; refresh(); });
+  });
+  document.querySelectorAll('.chips button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = $('m-ai'), now = ONE_LINE(t.value), add = b.textContent;
+      if (now.toLowerCase().indexOf(add.toLowerCase()) >= 0) return;
+      t.value = (now ? now + ', ' + add.charAt(0).toLowerCase() + add.slice(1) : add).slice(0, 300); refresh();
+    });
+  });
+  $('m-copy').addEventListener('click', function () {
+    if (needIdea()) return;
+    copy(buildPrompt(), function () { say('Copied. Paste it into any AI.'); }, function () {
+      var d = $('m-prompt').parentNode; d.open = true;
+      var r = document.createRange(); r.selectNodeContents($('m-prompt')); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      say('Your browser blocked copying. The prompt is selected below: copy it from there.');
+    });
+  });
+  ['m-chatgpt', 'm-google'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      if (needIdea()) { e.preventDefault(); return; }
+      refresh();
+      copy(buildPrompt(), function () { say('We copied the prompt too. If the box opens empty, paste it in.'); },
+        function () { say('If the box opens empty, come back and copy the prompt.'); });
+    });
+  });
+  refresh();
+
+  var LINK = 'https://bringyourownbrain.org/';
+  document.querySelectorAll('.js-copylink').forEach(function (b) {
+    b.addEventListener('click', function () { copy(LINK, function () { b.textContent = 'Copied'; }, function () { b.textContent = 'bringyourownbrain.org'; }); });
+  });
+  if (navigator.share) document.querySelectorAll('.js-share').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () { navigator.share({ title: document.title, url: LINK }).catch(function () {}); });
+  });
+})();
 </script>
 
 <footer>
