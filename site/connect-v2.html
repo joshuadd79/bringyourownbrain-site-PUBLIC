@@ -289,12 +289,14 @@ const clearWiz = () => { try { sessionStorage.removeItem(WIZ); } catch {} };
 function toParent(msg) { if (inIframe && parentOrigin) window.parent.postMessage({ ...msg }, /^https?:\/\//.test(parentOrigin) ? parentOrigin : '*'); }
 // Local files must keep working (owner rule). A sandboxed frame on a website ALSO shows "null": refuse that one, so it can't borrow
 // the approval given to local files. Chrome tells them apart with location.ancestorOrigins ("file://" vs "null"). Other browsers can't tell: allow, as before.
-function parentIsLocalFile() { const a = location.ancestorOrigins; if (!a || !a.length) return true; return a[0] === 'file://' || isContentUrl(a[0]); }
-// Dec 30: a file opened on an Android phone is a content:// page. We don't know yet whether Chrome shows this frame "content://..." or "null"
-// as the sender, so both are handled. A website can't pretend to be content://: the browser sets these labels, not the page.
-function isContentUrl(o) { return /^content:\/\//.test(o || ''); }
-let refused = '';   // how the browser named a page we did not answer; shown in the notice, so a screenshot is enough to find the cause
-const originLabel = (o) => (o === 'null' || isContentUrl(o) ? 'A file on this device' : o);
+function parentIsLocalFile() { const a = location.ancestorOrigins; if (!a || !a.length) return true; return a[0] === 'file://'; }
+// Chrome on Android calls a file opened from downloads (content://) "null / null". A website can make a page that looks exactly the same,
+// so these pages are never answered: the person gets a message that says what to do instead.
+let refused = '';   // how the browser named a page we did not answer; shown at the end of that message
+const refusedText = () => (/Android/i.test(navigator.userAgent)
+  ? 'The AI can\'t connect to a file opened on a phone. Put this app on a website, such as itch.io, and open it there.'
+  : 'This page hides its address, so the AI can\'t connect. Open the app on a website instead.') + ' (' + refused + ')';
+const originLabel = (o) => (o === 'null' ? 'A file on this device' : o);
 
 function show(n) {
   if (n === 6 || n === 7) renderCmr();
@@ -327,7 +329,7 @@ async function hasStorageAccess() {
 window.addEventListener('message', (e) => {
   if (!inIframe || e.source !== window.parent || !e.data) return;
   if (e.data.type === 'BYOB_HELLO') {
-    if (!/^https?:\/\//.test(e.origin) && !isContentUrl(e.origin) && !(e.origin === 'null' && parentIsLocalFile())) {
+    if (!/^https?:\/\//.test(e.origin) && !(e.origin === 'null' && parentIsLocalFile())) {
       refused = (e.origin + ' / ' + ((location.ancestorOrigins && location.ancestorOrigins[0]) || 'unknown')).slice(0, 90);
       return;
     }
@@ -371,7 +373,7 @@ async function startFlow() {
 
 function consentStage() {
   const o = siteOrigin();
-  if (!o) { notice(refused ? 'This kind of page can\'t connect. The browser calls it: ' + refused : 'Waiting for game page. Try again in a moment.'); show(1); return; }
+  if (!o) { notice(refused ? refusedText() : 'Waiting for game page. Try again in a moment.'); show(1); return; }
   if (isAuthorized(o)) return grant(o, true); // authorized on an earlier visit
   $('captchaWrap').style.display = 'none';
   $('consentOrigin').textContent = originLabel(o);
