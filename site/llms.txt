@@ -263,7 +263,7 @@ Every app starts Untested; 10 ratings (whatever they say) move it to the main li
 
 ## Tell people when the app needs the extension
 The SDK tells your app, not the user: const n = await brain.declareNeeds([{ role:'tts' }]); if (!n.supported) show your own message that voices need the Free Artificial Intelligence extension.
-On Android, a page opened from the Files app or downloads (content://) could not connect. A fix was added Dec 30, 2026, not yet tested on a phone. Test from a website too.
+On Android, a page opened from the Files app or downloads (content://) can't connect to the AI, on purpose: Chrome hides its address, and a website could imitate it. Tell the user to put the app on a website, such as itch.io.
 
 ## Verification honesty
 Say plainly what you did and did not run. Unit tests, a mock hub or a stubbed extension do not prove the AI path; only a real connected brain does.

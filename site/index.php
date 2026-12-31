@@ -191,7 +191,7 @@ h3.mid{font-size:1.2rem;color:#fff;margin:2rem 0 .5rem}
       <summary>I have my app. How do I play and share it?</summary>
       <ol>
         <li><strong>Get the file.</strong> Download the <code>.html</code> file. If the AI only shows code, copy all of it into a text file and save it with a name that ends in <code>.html</code>.</li>
-        <li><strong>Try it.</strong> Open the file on a computer. On an Android phone the app may open, but the AI may not connect until it is on a website.</li>
+        <li><strong>Try it.</strong> Open the file on a computer. On an Android phone the app opens, but its AI can&rsquo;t connect until the app is on a website.</li>
         <li><strong>Put it on itch.io.</strong> Make a free account, choose <strong>Create new project</strong>, and set <strong>Kind of project</strong> to <strong>HTML</strong>.</li>
         <li><strong>Upload the file</strong> and tick <strong>This file will be played in the browser</strong>. Tick <strong>Mobile friendly</strong> if it works on a phone.</li>
         <li><strong>Answer the question about AI honestly,</strong> and save it as a draft.</li>
